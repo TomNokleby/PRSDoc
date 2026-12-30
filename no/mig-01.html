@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 1: Utgangspunkt og kartlegging</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-01.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-01.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-01.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html" class="active">1 Utgangspunkt</a><a href="mig-02.html">2 Server og JukeBox</a><a href="mig-03.html">3 PRS til PRSRestCl</a><a href="mig-04.html">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Bygg og utrulling</a><a href="mig-09.html">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>1 Utgangspunkt og kartlegging</h1>
+<p class="lead">Før noe endres må hele programkjeden kartlegges. Et program kan se enkelt ut på skjermen, men ha mange koblinger til meny, andre programmer, databaser og rapporter.</p>
+
+<h2>OCX til .NET er et eget steg i PRS</h2>
+<p>Modernisering av den eksisterende klienten la grunnlaget for overføringen videre. Stegene var:</p>
+<ol>
+<li><strong>Kartlegg</strong>: finn utgangspunkt, hele kallkjeden og funksjonene som skal bevares.</li>
+<li><strong>PRS: OCX til .NET</strong>: fjern OCX-avhengigheter og bruk .NET-komponenter og ABL-adaptere.</li>
+<li><strong>Flytt databasekall</strong>: la JukeBox-serverrutiner eie data og forretningsoperasjoner.</li>
+<li><strong>PRSRestCl</strong>: kjør den komplette ABL / .NET-klienten uten direkte databasekobling.</li>
+<li><strong>PRSWeb</strong>: bygg webgrensesnittet og HTTP/JSON-adapteren til serverlaget.</li>
+<li><strong>Test og utrulling</strong>: bevis funksjonslikhet, bygg hele kjeden og prøv målmiljøet.</li>
+</ol>
+
+<h2>Fire startpunkter, fire arbeidsmengder</h2>
+<p>Ikke alle programmer starter likt. Startpunktet bestemmer hvor mye arbeid som ligger før webutviklingen.</p>
+<table>
+<tr><th>Utgangspunkt</th><th>Kan gjenbrukes</th><th>Hovedarbeid før web</th></tr>
+<tr><td>Ren PRSRestCl + JukeBox</td><td>Serverrutiner, kontrakter og arbeidsflyt</td><td>Kartlegg API-behov og bygg webgrensesnittet</td></tr>
+<tr><td>PRS + JukeBox + direkte DB</td><td>JukeBox-GUI og deler av serverlaget</td><td>Fjern all databasebinding fra GUI-kjeden</td></tr>
+<tr><td>Eldre ADM2-program</td><td>Forretningsregler og datamodell</td><td>Løs opp SDO-, SmartLink- og livssyklusbindinger</td></tr>
+<tr><td>Uten JukeBox og ADM2</td><td>Beregninger og dokumentert funksjon</td><td>Etabler kontrakter, serverlag og ny klientstruktur</td></tr>
+</table>
+
+<h2>Hva som skal kartlegges</h2>
+<ul>
+<li><strong>Innganger:</strong> meny, oppslag fra andre programmer, parameterliste, persistent kjøring og artikkellister.</li>
+<li><strong>Skjerm og navigasjon:</strong> alle faner, verktøylinje, popup-menyer, snarveier, søk, filter, utvalg og detaljdialoger.</li>
+<li><strong>Data og sideeffekter:</strong> oppslag, lagring, triggere, lager, ordre, pris, statusendringer, import og batchrutiner.</li>
+<li><strong>Avhengigheter:</strong> includes, superprosedyrer, DLL/.NET, bilder, rapportmotorer, innstillinger og serverprogrammer.</li>
+</ul>
+
+<h2>Funksjonsmatrisen</h2>
+<p>Lag en funksjonsmatrise før den første endringen, og bruk den gjennom implementering og akseptanse.</p>
+<table>
+<tr><th>Område</th><th>Hva som registreres</th><th>Hvordan det bevises</th></tr>
+<tr><td>Handling og fane</td><td>Startbetingelser, felt, knapper og rettigheter</td><td>Samme scenario i original og ny klient</td></tr>
+<tr><td>Datakontrakt</td><td>Nøkler, felter, typer, utvalg og sortering</td><td>Sammenligning av rader og beregninger</td></tr>
+<tr><td>Oppdatering</td><td>Låser, validering, triggere og følgehendelser</td><td>Kontroll av både hoveddata og sideeffekter</td></tr>
+<tr><td>Livssyklus</td><td>Oppstart, avbryt, gjenåpne, lukk og utlogging</td><td>Ingen tapte endringer eller hengende ressurser</td></tr>
+</table>
+
+<h2>Bevar funksjonen, skill lagene</h2>
+<table>
+<tr><th>Bevar</th><th>Flytt eller erstatt</th></tr>
+<tr><td>Regler, beregninger og statusoverganger</td><td>Databasekode flyttes til serverrutiner</td></tr>
+<tr><td>Arbeidsrekkefølge og oppslagsmuligheter</td><td>GUI-avhengig logikk flyttes til tydelige kontrakter</td></tr>
+<tr><td>Eksport, utskrift og batchvirkninger</td><td>OCX- og ADM2-bindinger erstattes med støttede komponenter</td></tr>
+</table>
+
+<div class="explain"><strong>Utdypning.</strong> Kartleggingen er ikke et forarbeid man kan hoppe over. Den er det som gjør det mulig å si at en modul er ferdig. Uten en liste over alle innganger og sideeffekter er det lett å overse en meny, en rapport eller en trigger som bruker den gamle koden.</div>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

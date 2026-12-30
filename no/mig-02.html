@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 2: Serverrutiner, JukeBox og PASOE</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-02.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-02.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-02.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgangspunkt</a><a href="mig-02.html" class="active">2 Server og JukeBox</a><a href="mig-03.html">3 PRS til PRSRestCl</a><a href="mig-04.html">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Bygg og utrulling</a><a href="mig-09.html">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>2 Serverrutiner, JukeBox og PASOE</h1>
+<p class="lead">Klientene snakker ikke direkte med databasen. De går via PASOE, der ABL-kode eier databasearbeidet. Serverrutinene er ABL-kode uten grafisk brukergrensesnitt.</p>
+
+<h2>To innganger til PASOE, ett serveransvar</h2>
+<table>
+<tr><th>Klient</th><th>Inngang</th><th>Kommunikasjon</th><th>Vei inn</th></tr>
+<tr><td>PRSRestCl</td><td>APSV</td><td>ABL / .NET, ingen direkte databasekobling</td><td>ABL-kall via JukeBox gateway (<code>jbserv_runproc*</code>)</td></tr>
+<tr><td>PRSWeb</td><td>WEB</td><td>HTML / JavaScript, HTTP / JSON</td><td>WEB-handler (<code>OrderHandler</code>) og moduladapter</td></tr>
+</table>
+<p>Begge innganger ender i samme lag av serverrutiner, validering, forretningslogikk og transaksjoner mot databasen.</p>
+
+<h2>Hva er hva i PASOE-oppsettet?</h2>
+<p>Navnene beskriver forskjellige nivåer. De må kontrolleres hver for seg.</p>
+<ul>
+<li><strong>Instans:</strong> <code>pasPRS</code> er instansnavnet i dette oppsettet.</li>
+<li><strong>ABL-applikasjon / AppService:</strong> velges i konfigurasjonen.</li>
+<li><strong>Agenter:</strong> kjører ABL og kobler til databasene.</li>
+<li><strong>Webapp:</strong> <code>ROOT</code> er den aktuelle webappen.</li>
+<li><strong>APSV:</strong> tar imot ABL-klientkall.</li>
+<li><strong>WEB:</strong> tar imot HTTP-forespørsler til webhandlere.</li>
+</ul>
+
+<h2>Et lesekall fra PRSRestCl, steg for steg</h2>
+<ol>
+<li><strong>GUI</strong> samler utvalg, nøkkel og ønsket operasjon.</li>
+<li><strong>JukeBox</strong> velger lokalt kall eller AppService-håndtak.</li>
+<li><strong>PASOE / APSV</strong> mottar kallet til <code>jbserv_runproc</code> eller <code>jbserv_runproc_ds</code>.</li>
+<li><strong>Serverrutine</strong> validerer innholdet og leser eller beregner data.</li>
+<li><strong>Retur</strong> gir temp-tabell eller datasett, status og eventuell feilmelding.</li>
+<li><strong>GUI</strong> binder resultatet til grid og detaljer.</li>
+</ol>
+
+<h2>JukeBox er broen til serverrutinene</h2>
+<ul>
+<li>Bruk <code>getMyTempTable</code> og <code>getMyDataSet</code> for data, og <code>runProc</code> og <code>runProcDs</code> for operasjoner.</li>
+<li>Sesjon og feilstatus følger JukeBox-løpet.</li>
+<li><strong>Viktig:</strong> <code>runProcDs</code> arbeider med en kopi i et internt datasett. Ikke anta at alle endringer er kopiert tilbake til det opprinnelige håndtaket. Følg returkontrakten og les på nytt der det kreves.</li>
+</ul>
+
+<h2>Kontrakten bærer data, ikke GUI-håndtak</h2>
+<table>
+<tr><th>Del</th><th>Innhold</th><th>Regel</th></tr>
+<tr><td>Forespørsel</td><td>Operasjon, forretningsnøkkel, kriterier og paging</td><td>Bare støttede felt og operasjoner</td></tr>
+<tr><td>Resultat</td><td>Typede temp-tabeller, datasett eller JSON</td><td>Datoer, desimaler og ukjente verdier avtales</td></tr>
+<tr><td>Identitet</td><td>DB-ROWID/RECID og temp-tabell-ID er forskjellige</td><td>Bevar riktig databasenøkkel gjennom hele kjeden</td></tr>
+<tr><td>Feil og status</td><td>Teknisk status og forretningsresultat</td><td>Et vellykket transportkall er ikke bevis på at data ble lagret</td></tr>
+</table>
+
+<h2>PRSWeb: HTTP-kall blir ABL-serverarbeid</h2>
+<p>Statistikk, analyser og pakksedler bruker den samme ordreinngangen med ulike moduskoder.</p>
+<ol>
+<li><strong>Nettleser</strong> sender JSON til ordreinngangen i WEB-adapteren.</li>
+<li><strong>OrderHandler</strong> kontrollerer innlogging, menytilgang og forespørselsformat.</li>
+<li><strong>Serveridentitet</strong>: bruker og native sesjon settes fra godkjent sesjon.</li>
+<li><strong>Moduladapter</strong>: <code>statistics</code>, <code>analysis</code> eller <code>packing</code> velger tjeneste og kontrakt.</li>
+<li><strong>Native ABL-rutine</strong> gjenbruker PRS-motoren, JukeBox-kontrakten og databasene.</li>
+<li><strong>Nettleser</strong> mottar JSON, resultatnøkkel eller PDF og oppdaterer visningen.</li>
+</ol>
+
+<h2>Lagring eies av serveren</h2>
+<ul>
+<li><strong>Tillatelse:</strong> kontroller bruker, meny, butikk, handling, status og at barnet tilhører riktig hovedpost.</li>
+<li><strong>Samtidighet:</strong> les den aktuelle databasepost under riktig lås, og sammenlign originalverdier eller revisjon før lagring.</li>
+<li><strong>Transaksjon:</strong> bevar triggere og følgehendelser, og avbryt hele den avtalte operasjonen ved feil.</li>
+<li><strong>Retur:</strong> returner et tydelig resultat og les oppdatert datasnapshot.</li>
+</ul>
+
+<h2>Sesjon, eierskap og gjenoppkobling</h2>
+<p>En inaktiv klient og en ny forespørsel kan møte en annen ABL-agent. Derfor må man:</p>
+<ul>
+<li>ikke bygge på at en tidligere GUI- eller ABL-prosedyre fortsatt finnes,</li>
+<li>bruke eksplisitte nøkler og brukerbundne referanser,</li>
+<li>kontrollere gyldig innlogging ved nye kall,</li>
+<li>ikke gjenta en oppdatering blindt etter ukjent utfall,</li>
+<li>lukke egne objekter, datasett, filer og rapportreferanser.</li>
+</ul>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

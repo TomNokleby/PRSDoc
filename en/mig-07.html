@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migration 7: Testing and evidence</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/mig-07.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-07.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-07.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a><a href="migrering.html" class="active">Migration</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migration"><a href="mig-01.html">1 Starting points</a><a href="mig-02.html">2 Server and JukeBox</a><a href="mig-03.html">3 PRS to PRSRestCl</a><a href="mig-04.html">4 PRSRestCl to PRSWeb</a><a href="mig-05.html">5 Modules</a><a href="mig-06.html">6 Data and reports</a><a href="mig-07.html" class="active">7 Testing</a><a href="mig-08.html">8 Build and rollout</a><a href="mig-09.html">9 Status and next steps</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>7 Testing and evidence of functional equivalence</h1>
+<p class="lead">A module is not considered ready until several different checks have been made. Each check answers a different question.</p>
+
+<h2>Four pieces of evidence before the module is ready</h2>
+<ol>
+<li><strong>Compilation:</strong> has the whole chain been built with the right sources, schema and dependencies?</li>
+<li><strong>Database-free client:</strong> does the compiled GUI have no database references, and does it work with <code>NUM-DBS = 0</code>?</li>
+<li><strong>Contract and result:</strong> do the original and the new routine give the same rows, keys, amounts and errors?</li>
+<li><strong>User workflow and target environment:</strong> do all actions, side effects and reports work in the agreed test environment?</li>
+</ol>
+
+<h2>The regression test follows the user's working day</h2>
+<p>Try every tab and action with both normal and difficult data.</p>
+<table>
+<tr><th>Scenario</th><th>Data or condition</th><th>Expected check</th></tr>
+<tr><td>Start and navigation</td><td>Empty selection, many rows, first tab, lookup</td><td>Correct default store, focus and details</td></tr>
+<tr><td>Save and cancel</td><td>New, changed, deleted, concurrent change</td><td>Correct result, or a clear rejection</td></tr>
+<tr><td>Selection and report</td><td>Patterns, date, comparison, negative and zero values</td><td>Same rows, totals, PDF and export</td></tr>
+<tr><td>Environment and life cycle</td><td>64-bit, narrow and wide screen, night pause, reopen</td><td>No freezes, blank tabs or lost changes</td></tr>
+</table>
+
+<h2>Local tests have clear limits</h2>
+<table>
+<tr><th>What they can show</th><th>What is tested separately</th></tr>
+<tr><td>Contracts, navigation, validation and error display</td><td>Real PASOE configuration and user rights</td></tr>
+<tr><td>Layout, language, theme and clean-up</td><td>Effects on stock and orders, and external integrations</td></tr>
+<tr><td>Read-only result equality and controlled rollback scenarios</td><td>Physical label, printer, scanner and concrete customer reports</td></tr>
+</table>
+<p>Synthetic browser tests and rollback trials protect data, but they do not replace everything.</p>
+
+<h2>A test basis that can be verified</h2>
+<p>Describe what was run, where it was run and what remains.</p>
+<ul>
+<li><strong>Documentation:</strong> function matrix with status per scenario, source version, build, runtime and data basis, plus deviations, logs and a recommended retest.</li>
+</ul>
+<div class="note"><strong>Approval limit.</strong> Compiled is not the same as functionally tested. Published locally is not the same as rolled out to GANT. Production readiness requires approved business tests.</div>
+
+</main>
+<footer class="wrap">Basis: PRS-migrering.pptx (30 Dec 2026), project guides and git history in PRSRestCl, PRSWeb and PRS. Describes local code and experience, not a new GANT verification.</footer>
+</body>
+</html>

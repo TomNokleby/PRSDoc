@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migration 5: Preserving function in modules</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/mig-05.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-05.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-05.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a><a href="migrering.html" class="active">Migration</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migration"><a href="mig-01.html">1 Starting points</a><a href="mig-02.html">2 Server and JukeBox</a><a href="mig-03.html">3 PRS to PRSRestCl</a><a href="mig-04.html">4 PRSRestCl to PRSWeb</a><a href="mig-05.html" class="active">5 Modules</a><a href="mig-06.html">6 Data and reports</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Build and rollout</a><a href="mig-09.html">9 Status and next steps</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>5 Preserving function in concrete modules</h1>
+<p class="lead">What is checked in a module is not only that it opens. All tabs, side functions, reports and side effects must work as before.</p>
+
+<h2>Statistics: all 15 tabs, the same calculation engine</h2>
+<p>Typed, stateless execution replaces the dependency on the old report window.</p>
+<table>
+<tr><th>Functional range</th><th>Content</th></tr>
+<tr><td>Goods and organisation</td><td>Department, main group, goods group and supplier</td></tr>
+<tr><td>Sales</td><td>Cashier, seller, store, item and non-sale</td></tr>
+<tr><td>Customers and stock</td><td>Customer, member, Stock (Art), Stock (Stat), comparison and campaign</td></tr>
+</table>
+<ul>
+<li><strong>Technical chain:</strong> <code>server/rapportgen_execute.p</code> with a shared contract.</li>
+<li><strong>Grid:</strong> .NET grid in PRSRestCl and web grid in PRSWeb.</li>
+<li><strong>Service:</strong> <code>prs/statistics/service.p</code> delivers the API, result and report.</li>
+</ul>
+
+<h2>Analyses: ten tabs and the details</h2>
+<p><code>wrapportplus.w</code> is transferred as a whole work surface, not only as a data list.</p>
+<table>
+<tr><th>The tabs</th><th>What must be included</th></tr>
+<tr><td>Transaction log, Receipts and Calculation check</td><td>All criteria, lookups and default values of the fields</td></tr>
+<tr><td>Orders, Seasonal analysis and Fair analysis</td><td>Special report, item selection, export and PDF</td></tr>
+<tr><td>Monthly report, Transfers, Discount analyses and Web orders</td><td>Cards, details and tab-specific actions</td></tr>
+</table>
+
+<h2>Packing slips: header, items and prices belong together</h2>
+<p>The master record decides which child data and actions are valid.</p>
+<table>
+<tr><th>Tab</th><th>Workflow to preserve</th><th>Important links</th></tr>
+<tr><td>Packing slips</td><td>Selection, new, order search, copies and store change</td><td>Forward, undo and counter-posting</td></tr>
+<tr><td>Items</td><td>Delivered/remaining, scanning, item and size</td><td>Barcode, clear-down, label and return</td></tr>
+<tr><td>Prices</td><td>Original, current and new price, and deviations</td><td>Post-calculation, freight allocation and set retail price</td></tr>
+<tr><td>Shared</td><td>Navigation, details, invoice, PDF and export</td><td>Rights, status and concurrent changes</td></tr>
+</table>
+<p>The whole selection is run in batches. If a later error occurs, earlier batches may already have been executed.</p>
+
+<h2>The item card</h2>
+<ul>
+<li><strong>Done in the PRS code:</strong> the database work has been moved to headless server routines. The GUI chain uses JukeBox and temp-tables. The list entry keeps order and business keys.</li>
+<li><strong>Further client work:</strong> the preparation is not in itself a conversion to PRSRestCl or web. Keep tabs, price, stock, orders, images and sub-dialogues. Test menu start, lookup, navigation and closing.</li>
+</ul>
+
+<h2>Less visible functions also count</h2>
+<table>
+<tr><th>Area</th><th>Examples</th><th>Check after transfer</th></tr>
+<tr><td>Menu editing</td><td>Tree choices, details, user groups and splitter</td><td>The first choice and resize show details immediately</td></tr>
+<tr><td>Daily closing</td><td>Corrections, voucher generation and PDF</td><td>Create, change and delete, totals and correct characters</td></tr>
+<tr><td>Orders and reservations</td><td>Mode-dependent fields and delivered orders</td><td>Correct edit rights and follow-up events</td></tr>
+<tr><td>Stocktake and import</td><td>Header, lines, location, file and null values</td><td>Full dataset, locking, time stamping and error return</td></tr>
+</table>
+<div class="explain"><strong>Elaboration.</strong> A typical failure is that a report or printout looks right on screen, but gives wrong totals or characters in the PDF. That is why the same function matrix is used for all modules, including what looks like background functions.</div>
+
+</main>
+<footer class="wrap">Basis: PRS-migrering.pptx (30 Dec 2026), project guides and git history in PRSRestCl, PRSWeb and PRS. Describes local code and experience, not a new GANT verification.</footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migration 2: Server routines, JukeBox and PASOE</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/mig-02.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-02.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-02.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a><a href="migrering.html" class="active">Migration</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migration"><a href="mig-01.html">1 Starting points</a><a href="mig-02.html" class="active">2 Server and JukeBox</a><a href="mig-03.html">3 PRS to PRSRestCl</a><a href="mig-04.html">4 PRSRestCl to PRSWeb</a><a href="mig-05.html">5 Modules</a><a href="mig-06.html">6 Data and reports</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Build and rollout</a><a href="mig-09.html">9 Status and next steps</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>2 Server routines, JukeBox and PASOE</h1>
+<p class="lead">The clients do not talk to the database directly. They go through PASOE, where ABL code owns the database work. The server routines are ABL code without a graphical user interface.</p>
+
+<h2>Two entry points to PASOE, one server responsibility</h2>
+<table>
+<tr><th>Client</th><th>Entry point</th><th>Communication</th><th>Route in</th></tr>
+<tr><td>PRSRestCl</td><td>APSV</td><td>ABL / .NET, no direct database connection</td><td>ABL calls through the JukeBox gateway (<code>jbserv_runproc*</code>)</td></tr>
+<tr><td>PRSWeb</td><td>WEB</td><td>HTML / JavaScript, HTTP / JSON</td><td>WEB handler (<code>OrderHandler</code>) and module adapter</td></tr>
+</table>
+<p>Both entry points end in the same layer of server routines, validation, business logic and transactions against the database.</p>
+
+<h2>What is what in the PASOE setup?</h2>
+<p>The names describe different levels. They must be checked separately.</p>
+<ul>
+<li><strong>Instance:</strong> <code>pasPRS</code> is the instance name in this setup.</li>
+<li><strong>ABL application / AppService:</strong> selected in the configuration.</li>
+<li><strong>Agents:</strong> run ABL and connect to the databases.</li>
+<li><strong>Web app:</strong> <code>ROOT</code> is the relevant web app.</li>
+<li><strong>APSV:</strong> receives ABL client calls.</li>
+<li><strong>WEB:</strong> receives HTTP requests to web handlers.</li>
+</ul>
+
+<h2>A read call from PRSRestCl, step by step</h2>
+<ol>
+<li><strong>GUI</strong> collects the selection, the key and the wanted operation.</li>
+<li><strong>JukeBox</strong> selects a local call or an AppService handle.</li>
+<li><strong>PASOE / APSV</strong> receives the call to <code>jbserv_runproc</code> or <code>jbserv_runproc_ds</code>.</li>
+<li><strong>Server routine</strong> validates the content and reads or calculates the data.</li>
+<li><strong>Return</strong> gives a temp-table or dataset, status and any error message.</li>
+<li><strong>GUI</strong> binds the result to the grid and details.</li>
+</ol>
+
+<h2>JukeBox is the bridge to the server routines</h2>
+<ul>
+<li>Use <code>getMyTempTable</code> and <code>getMyDataSet</code> for data, and <code>runProc</code> and <code>runProcDs</code> for operations.</li>
+<li>Session and error status follow the JukeBox run.</li>
+<li><strong>Important:</strong> <code>runProcDs</code> works on a copy in an internal dataset. Do not assume that all changes are copied back to the original handle. Follow the return contract and read again where required.</li>
+</ul>
+
+<h2>The contract carries data, not GUI handles</h2>
+<table>
+<tr><th>Part</th><th>Content</th><th>Rule</th></tr>
+<tr><td>Request</td><td>Operation, business key, criteria and paging</td><td>Only supported fields and operations</td></tr>
+<tr><td>Result</td><td>Typed temp-tables, datasets or JSON</td><td>Dates, decimals and unknown values are agreed</td></tr>
+<tr><td>Identity</td><td>DB ROWID/RECID and temp-table ID are different</td><td>Keep the correct database key through the whole chain</td></tr>
+<tr><td>Errors and status</td><td>Technical status and business result</td><td>A successful transport call is not proof that data was saved</td></tr>
+</table>
+
+<h2>PRSWeb: HTTP calls become ABL server work</h2>
+<p>Statistics, analyses and packing slips use the same order entry point with different mode values.</p>
+<ol>
+<li><strong>Browser</strong> sends JSON to the order entry point in the WEB adapter.</li>
+<li><strong>OrderHandler</strong> checks login, menu access and request format.</li>
+<li><strong>Server identity</strong>: user and native session are set from the approved session.</li>
+<li><strong>Module adapter</strong>: <code>statistics</code>, <code>analysis</code> or <code>packing</code> selects the service and contract.</li>
+<li><strong>Native ABL routine</strong> reuses the PRS engine, the JukeBox contract and the databases.</li>
+<li><strong>Browser</strong> receives JSON, a result key or a PDF, and updates the view.</li>
+</ol>
+
+<h2>Saving is owned by the server</h2>
+<ul>
+<li><strong>Permission:</strong> check user, menu, store, action, status and that the child record belongs to the right master record.</li>
+<li><strong>Concurrency:</strong> read the current database record under the right lock, and compare original values or revision before saving.</li>
+<li><strong>Transaction:</strong> keep triggers and follow-up events, and cancel the whole agreed operation on error.</li>
+<li><strong>Return:</strong> return a clear result and read an updated data snapshot.</li>
+</ul>
+
+<h2>Session, ownership and reconnection</h2>
+<p>An inactive client and a new request may meet a different ABL agent. Therefore:</p>
+<ul>
+<li>do not assume that an earlier GUI or ABL procedure still exists,</li>
+<li>use explicit keys and user-bound references,</li>
+<li>check for a valid login on new calls,</li>
+<li>do not blindly repeat an update after an unknown outcome,</li>
+<li>close your own objects, datasets, files and report references.</li>
+</ul>
+
+</main>
+<footer class="wrap">Basis: PRS-migrering.pptx (30 Dec 2026), project guides and git history in PRSRestCl, PRSWeb and PRS. Describes local code and experience, not a new GANT verification.</footer>
+</body>
+</html>

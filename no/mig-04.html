@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 4: Fra PRSRestCl til PRSWeb</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-04.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-04.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-04.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgangspunkt</a><a href="mig-02.html">2 Server og JukeBox</a><a href="mig-03.html">3 PRS til PRSRestCl</a><a href="mig-04.html" class="active">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Bygg og utrulling</a><a href="mig-09.html">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>4 Fra PRSRestCl til PRSWeb</h1>
+<p class="lead">En ren PRSRestCl-modul er et bedre utgangspunkt enn PRS, men grensesnittet blir ikke automatisk et webgrensesnitt. Serveren kan gjenbrukes, mens presentasjonen må bygges på nytt.</p>
+
+<h2>Gjenbruk serveren, bygg presentasjonen</h2>
+<table>
+<tr><th>Gjenbrukes</th><th>Lages for web</th></tr>
+<tr><td>Forretningsregler og native ABL-motorer</td><td>HTTP/JSON-adapter og responsmodell</td></tr>
+<tr><td>Data- og operasjonskontrakter, og testscenarier</td><td>HTML/JS-faner, grid, dialoger og utskriftsvisninger</td></tr>
+<tr><td>Menydatastruktur og tilgangsprinsipper</td><td>Nettleserens tilstand, hendelser og opprydding</td></tr>
+</table>
+
+<h2>Organiser ansvaret i riktige prosjekter</h2>
+<p>Kunden skal få ett sammenhengende produkt, selv om flere repositoryer leverer det.</p>
+<table>
+<tr><th>Prosjekt</th><th>Ansvar</th></tr>
+<tr><td>PRS</td><td>Original logikk, native serverrutiner og serverweb med ABL-API, bygg og deploy.</td></tr>
+<tr><td>PRSRestCl</td><td>ABL / .NET-klient, <code>winsrc</code> og konverterte rapportmoduler i <code>bosrc</code>.</td></tr>
+<tr><td>PRSWeb</td><td>Webgrensesnitt i <code>websrc</code>, delte nettleserkomponenter, språk, tema og tester.</td></tr>
+<tr><td>JukeBox og fellesfiler</td><td>Transport, GUI-rammeverk, menyer, fellesobjekter og nødvendige assemblies.</td></tr>
+</table>
+
+<h2>Meny og tilgang er en del av overføringen</h2>
+<p>Et registrert menypunkt er bare ett ledd mellom data og en kjørbar modul.</p>
+<ul>
+<li><strong>Meny:</strong> bevar rot, grupper, launch-program, launch-type og parametere. Kontroller programkartleggingen i web, og test både synlighet og oppstart for aktuell bruker.</li>
+<li><strong>Rettigheter:</strong> skjulte knapper erstatter ikke serverkontroll. Serveren sjekker bruker, meny og handling. Brukergrupper og avgrensninger må følge med.</li>
+</ul>
+
+<h2>Grid, faner og «Utvalg» må spille sammen</h2>
+<p>Delte nettleserkomponenter gir lik oppførsel i flere moduler.</p>
+<ul>
+<li><strong>Lister:</strong> søk, kolonnefilter, sortering, markering, kolonnevalg, eksport og paginering.</li>
+<li><strong>Tilstand:</strong> behold nøkkel, fokus, scroll, kriterier og ulagrede endringer ved navigasjon.</li>
+<li><strong>Plass:</strong> «Utvalg» skjuler kriteriedelen og utvider selve gridets scrollflate. Unngå faste høydegrenser.</li>
+<li><strong>Hendelser:</strong> registrer og fjern lyttere kontrollert. Frigi BLOB-URL-er og serverreferanser når eieren lukkes.</li>
+</ul>
+
+<h2>Dialoger, språk og utseende følger samme regler</h2>
+<ul>
+<li><strong>Dialog og oppslag:</strong> «Alle butikker» er standard i statistikk og analyser. Butikkvalg sorteres numerisk i begge lister. Oppslagsknappen ligger rett etter det tilhørende feltet. Avbryt beholder data, og bekreft har en tydelig effekt.</li>
+<li><strong>Språk og tema:</strong> norsk og svensk for grensesnitt og hjelpetekster. Semantiske farger, lys og mørk visning, og kompakt visning.</li>
+<li><strong>Bytte:</strong> å bytte språk eller tema skal ikke hente data eller miste endringer.</li>
+</ul>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

@@ -1,18 +1,71 @@
 <!DOCTYPE html>
-<html lang="no">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRS REST API</title>
-<link rel="stylesheet" href="assets/doc.css">
-<script>
-var l=null;try{l=localStorage.getItem("prsdoc-lang");}catch(e){}
-if(l!=="no"&&l!=="sv"&&l!=="en"){l="no";}
-location.replace(l+"/index.html");
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=no/index.html"></noscript>
-</head>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRSDoc – oversikt</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6b82;--line:#e4e9f2;--brand:#0b5fff;--bg:#f6f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.bar{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}
+.bar .brand{font-weight:800}
+.lang button{background:transparent;color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 12px;margin-left:6px;font:inherit;font-size:.88em;cursor:pointer}
+.lang button.active{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+header{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;padding:40px 0 50px}
+header h1{margin:0 0 8px;font-size:2.2em}
+header p{margin:0;color:#cbd5e1;max-width:820px}
+section{padding:36px 0}
+h2{font-size:1.5em;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{margin:0 0 6px;font-size:1.15em}
+.card p{margin:0 0 10px;color:var(--muted)}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:4px 0}
+footer{color:var(--muted);font-size:.9em;padding:24px 0 40px}
+.lang-block{display:none}
+.lang-block.show{display:block}
+.intro{background:#fff;border-bottom:1px solid var(--line)}
+.intro h2{font-size:1.9em;margin-bottom:12px}
+.prose p{max-width:820px;font-size:1.05em;color:#243247;margin:0 0 12px}
+.btns{margin-top:18px}
+.btns a{display:inline-block;margin:0 10px 8px 0;padding:10px 18px;border-radius:10px;background:var(--brand);color:#fff;font-weight:600}
+.btns a.alt{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.minor{background:var(--bg)}
+.minor section{padding:14px 0}
+.minor h2{font-size:1.05em;color:var(--muted);margin:0 0 4px}
+.minor .sub{font-size:.9em;margin-bottom:10px}
+.minor .card{padding:14px 18px;border-radius:10px}
+.minor .card h3{font-size:.95em}
+.minor .card p{font-size:.85em;margin-bottom:6px}
+.minor .card li{font-size:.9em}
+@media (max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head>
 <body>
-<main class="wrap chooser"><p><a href="no/index.html">Norsk</a></p></main>
-</body>
-</html>
+<div class="bar"><div class="wrap"><div class="brand">PRSDoc</div>
+<nav class="lang" aria-label="Språk / Language">
+<button type="button" data-set="no">Norsk</button><button type="button" data-set="sv">Svenska</button><button type="button" data-set="en">English</button>
+</nav></div></div>
+<header><div class="wrap"><h1 id="t-title"></h1><p id="t-lead"></p></div></header>
+<div class="lang-block" data-lang="no"><section class="intro"><div class="wrap"><h2>Om PRS Retail</h2><div class="prose"><p>PRS Retail er systemet for drift av butikk og lager. Det daglige arbeidet skjer i PRSWeb-menyene, der blant annet pakksedler mottas, byttes til butikk, sendes til Outlet og faktureres.</p><p>Systemet har to andre deler som dokumenteres her: PRSRest, et REST API for integrasjon mot systemet, og migreringen fra PRS til PRSRestCL og videre til PRSWeb.</p><p>Start med menydokumentasjonen for å se hvordan PRSWeb er organisert og hva hvert menypunkt gjør. Pakkseddel er den menyen som er analysert så langt.</p></div><div class="btns"><a data-path="prsweb-menu/{L}/index.html">Menydokumentasjon PRSWeb</a><a class="alt" data-path="prsweb-menu/{L}/pakkseddel.html">Pakkseddel-analysen</a></div></div></section><div class="minor"><div class="wrap" style="padding-top:18px"><p class="sub"><strong>Andre moduler og dokumentasjon</strong></p></div><section><div class="wrap"><h2>REST API</h2><p class="sub">Dokumentasjon for PRSRest, med eksempler og Bruno-samling.</p><div class="grid"><div class="card"><h3>REST-dokumentasjon</h3><p>Oversikt, vare, lokasjonsliste, PRS-ressurser og øvrige tjenester.</p><ul><li><a data-path="{L}/index.html">REST-dokumentasjon</a></li><li><a data-path="{L}/vare.html">Vare</a></li></ul></div><div class="card"><h3>Migrering fra PRS</h3><p>Fra PRS til PRSRestCL og videre til PRSWeb, med ni seksjoner.</p><ul><li><a data-path="{L}/migrering.html">Oversikt over migreringen</a></li></ul></div></div></div></section><section style="padding-top:0"><div class="wrap"><h2>Menydokumentasjon PRSWeb</h2><p class="sub">En analyse per menypunkt under PRSWeb (608). Menyoversikten viser hva som er analysert.</p><div class="grid"><div class="card"><h3>Menystruktur og analyser</h3><p>En analyse per menypunkt under PRSWeb (608). Menyoversikten viser hva som er analysert.</p><ul><li><a data-path="prsweb-menu/{L}/index.html">Menystruktur og analyser</a></li><li><a data-path="prsweb-menu/{L}/pakkseddel.html">Pakkseddel (analysert)</a></li><li><a data-path="prsweb-menu/{L}/m-610.html">Menypunkter som ikke er analysert ennå</a></li></ul></div><div class="card"><h3>Polygon – nettside</h3><p>Lokal, modernisert versjon av polygon.se med norsk, svensk og engelsk språk.</p><ul><li><a data-path="polygon/{L}/index.html">Åpne forsiden</a></li></ul></div></div></div></section></div></div><div class="lang-block" data-lang="sv"><section class="intro"><div class="wrap"><h2>Om PRS Retail</h2><div class="prose"><p>PRS Retail är systemet för drift av butik och lager. Det dagliga arbetet sker i PRSWeb-menyerna, där bland annat pakkseddlar tas emot, byts till butik, skickas till Outlet och faktureras.</p><p>Systemet har två andra delar som dokumenteras här: PRSRest, ett REST API för integration mot systemet, och migreringen från PRS till PRSRestCL och vidare till PRSWeb.</p><p>Börja med menydokumentationen för att se hur PRSWeb är organiserat och vad varje menyalternativ gör. Pakkseddel är den meny som hittills analyserats.</p></div><div class="btns"><a data-path="prsweb-menu/{L}/index.html">Menydokumentation PRSWeb</a><a class="alt" data-path="prsweb-menu/{L}/pakkseddel.html">Pakkseddel-analysen</a></div></div></section><div class="minor"><div class="wrap" style="padding-top:18px"><p class="sub"><strong>Andra moduler och dokumentation</strong></p></div><section><div class="wrap"><h2>REST API</h2><p class="sub">Dokumentation för PRSRest, med exempel och Bruno-samling.</p><div class="grid"><div class="card"><h3>REST-dokumentation</h3><p>Översikt, vara, lokationslista, PRS-resurser och övriga tjänster.</p><ul><li><a data-path="{L}/index.html">REST-dokumentation</a></li><li><a data-path="{L}/vare.html">Vara</a></li></ul></div><div class="card"><h3>Migrering från PRS</h3><p>Från PRS till PRSRestCL och vidare till PRSWeb, med nio avsnitt.</p><ul><li><a data-path="{L}/migrering.html">Översikt över migreringen</a></li></ul></div></div></div></section><section style="padding-top:0"><div class="wrap"><h2>Menydokumentation PRSWeb</h2><p class="sub">En analys per menyalternativ under PRSWeb (608). Menyöversikten visar vad som är analyserat.</p><div class="grid"><div class="card"><h3>Menystruktur och analyser</h3><p>En analys per menyalternativ under PRSWeb (608). Menyöversikten visar vad som är analyserat.</p><ul><li><a data-path="prsweb-menu/{L}/index.html">Menystruktur och analyser</a></li><li><a data-path="prsweb-menu/{L}/pakkseddel.html">Pakkseddel (analyserad)</a></li><li><a data-path="prsweb-menu/{L}/m-610.html">Menyalternativ som inte är analyserade ännu</a></li></ul></div><div class="card"><h3>Polygon – webbplats</h3><p>Lokal, moderniserad version av polygon.se på norska, svenska och engelska.</p><ul><li><a data-path="polygon/{L}/index.html">Öppna startsidan</a></li></ul></div></div></div></section></div></div><div class="lang-block" data-lang="en"><section class="intro"><div class="wrap"><h2>About PRS Retail</h2><div class="prose"><p>PRS Retail is the system for running a store and its warehouse. Daily work happens in the PRSWeb menus, where among other things packing slips are received, moved to a store, sent to Outlet and invoiced.</p><p>Two other parts of the system are documented here: PRSRest, a REST API for integration with the system, and the migration from PRS to PRSRestCL and on to PRSWeb.</p><p>Start with the menu documentation to see how PRSWeb is organised and what each menu item does. Packing slip is the menu analysed so far.</p></div><div class="btns"><a data-path="prsweb-menu/{L}/index.html">PRSWeb menu documentation</a><a class="alt" data-path="prsweb-menu/{L}/pakkseddel.html">Packing slip analysis</a></div></div></section><div class="minor"><div class="wrap" style="padding-top:18px"><p class="sub"><strong>Other modules and documentation</strong></p></div><section><div class="wrap"><h2>REST API</h2><p class="sub">Documentation for PRSRest, with examples and a Bruno collection.</p><div class="grid"><div class="card"><h3>REST documentation</h3><p>Overview, item, location list, PRS resources and other services.</p><ul><li><a data-path="{L}/index.html">REST documentation</a></li><li><a data-path="{L}/vare.html">Item</a></li></ul></div><div class="card"><h3>Migration from PRS</h3><p>From PRS to PRSRestCL and on to PRSWeb, with nine sections.</p><ul><li><a data-path="{L}/migrering.html">Migration overview</a></li></ul></div></div></div></section><section style="padding-top:0"><div class="wrap"><h2>PRSWeb menu documentation</h2><p class="sub">One analysis per menu item under PRSWeb (608). The menu overview shows what has been analysed.</p><div class="grid"><div class="card"><h3>Menu structure and analyses</h3><p>One analysis per menu item under PRSWeb (608). The menu overview shows what has been analysed.</p><ul><li><a data-path="prsweb-menu/{L}/index.html">Menu structure and analyses</a></li><li><a data-path="prsweb-menu/{L}/pakkseddel.html">Packing slip (analysed)</a></li><li><a data-path="prsweb-menu/{L}/m-610.html">Menu items not analysed yet</a></li></ul></div><div class="card"><h3>Polygon – website</h3><p>A local, modernised version of polygon.se in Norwegian, Swedish and English.</p><ul><li><a data-path="polygon/{L}/index.html">Open home page</a></li></ul></div></div></div></section></div></div>
+<footer><div class="wrap" id="t-foot"></div></footer>
+<script>
+var TXT = {"no": {"bar": "Språk", "title": "PRS Retail – dokumentasjon", "lead": "Oversikt over PRS Retail: hva systemet er, hvordan det er bygget opp og hvor dokumentasjonen finnes.", "s1": "REST API", "s1l": "Dokumentasjon for PRSRest, med eksempler og Bruno-samling.", "rest": "REST-dokumentasjon", "rest_l": "Oversikt, vare, lokasjonsliste, PRS-ressurser og øvrige tjenester.", "ok": "Klar", "mig": "Migrering fra PRS", "mig_l": "Fra PRS til PRSRestCL og videre til PRSWeb, med ni seksjoner.", "mig_o": "Oversikt over migreringen", "s2": "Menydokumentasjon PRSWeb", "s2l": "En analyse per menypunkt under PRSWeb (608). Menyoversikten viser hva som er analysert.", "menu": "Menystruktur og analyser", "menu_pk": "Pakkseddel (analysert)", "menu_no": "Menypunkter som ikke er analysert ennå", "s3": "Polygon – nettside", "s3l": "Lokal, modernisert versjon av polygon.se med norsk, svensk og engelsk språk.", "poly": "Polygon-sider", "poly_l": "Forsiden med alle 13 seksjonene og full footer. Undersider mangler.", "poly_o": "Åpne forsiden", "foot": "PRSDoc · oversikt over lokale dokumentasjonssider"}, "sv": {"bar": "Språk", "title": "PRS Retail – dokumentation", "lead": "Översikt över PRS Retail: vad systemet är, hur det är uppbyggt och var dokumentationen finns.", "s1": "REST API", "s1l": "Dokumentation för PRSRest, med exempel och Bruno-samling.", "rest": "REST-dokumentation", "rest_l": "Översikt, vara, lokationslista, PRS-resurser och övriga tjänster.", "ok": "Klar", "mig": "Migrering från PRS", "mig_l": "Från PRS till PRSRestCL och vidare till PRSWeb, med nio avsnitt.", "mig_o": "Översikt över migreringen", "s2": "Menydokumentation PRSWeb", "s2l": "En analys per menyalternativ under PRSWeb (608). Menyöversikten visar vad som är analyserat.", "menu": "Menystruktur och analyser", "menu_pk": "Pakkseddel (analyserad)", "menu_no": "Menyalternativ som inte är analyserade ännu", "s3": "Polygon – webbplats", "s3l": "Lokal, moderniserad version av polygon.se på norska, svenska och engelska.", "poly": "Polygon-sidor", "poly_l": "Startsidan med alla 13 avsnitt och full footer. Undersidor saknas.", "poly_o": "Öppna startsidan", "foot": "PRSDoc · översikt över lokala dokumentationssidor"}, "en": {"bar": "Language", "title": "PRS Retail – documentation", "lead": "An overview of PRS Retail: what the system is, how it is built and where the documentation is.", "s1": "REST API", "s1l": "Documentation for PRSRest, with examples and a Bruno collection.", "rest": "REST documentation", "rest_l": "Overview, item, location list, PRS resources and other services.", "ok": "Ready", "mig": "Migration from PRS", "mig_l": "From PRS to PRSRestCL and on to PRSWeb, with nine sections.", "mig_o": "Migration overview", "s2": "PRSWeb menu documentation", "s2l": "One analysis per menu item under PRSWeb (608). The menu overview shows what has been analysed.", "menu": "Menu structure and analyses", "menu_pk": "Packing slip (analysed)", "menu_no": "Menu items not analysed yet", "s3": "Polygon – website", "s3l": "A local, modernised version of polygon.se in Norwegian, Swedish and English.", "poly": "Polygon pages", "poly_l": "The home page with all 13 sections and full footer. Subpages are missing.", "poly_o": "Open home page", "foot": "PRSDoc · overview of local documentation pages"}};
+function setLang(L){
+  if(!TXT[L]) L = 'no';
+  document.documentElement.lang = L;
+  document.querySelectorAll('.lang-block').forEach(function(b){ b.classList.toggle('show', b.dataset.lang === L); });
+  document.querySelectorAll('[data-path]').forEach(function(a){ a.href = a.dataset.path.split('{L}').join(L); });
+  document.querySelectorAll('nav.lang button').forEach(function(b){ b.classList.toggle('active', b.dataset.set === L); });
+  document.getElementById('t-title').textContent = TXT[L].title;
+  document.getElementById('t-lead').textContent = TXT[L].lead;
+  document.getElementById('t-foot').textContent = TXT[L].foot;
+  try { localStorage.setItem('prsdoc-lang', L); } catch(e) {}
+}
+document.querySelectorAll('nav.lang button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.set); }); });
+var saved = null; try { saved = localStorage.getItem('prsdoc-lang'); } catch(e) {}
+setLang(saved || 'no');
+</script>
+</body></html>

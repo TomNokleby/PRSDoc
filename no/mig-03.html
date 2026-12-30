@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 3: Fra PRS til PRSRestCl</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-03.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-03.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-03.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgangspunkt</a><a href="mig-02.html">2 Server og JukeBox</a><a href="mig-03.html" class="active">3 PRS til PRSRestCl</a><a href="mig-04.html">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Bygg og utrulling</a><a href="mig-09.html">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>3 Fra PRS til PRSRestCl</h1>
+<p class="lead">I PRS-klienten er databasekode og skjermkode ofte blandet sammen. Målet i dette steget er å flytte databasearbeidet ut av GUI-kjeden, slik at klienten kan kjøre uten database.</p>
+
+<h2>Flytt databasearbeidet ut av GUI-kjeden</h2>
+<p>Arbeidet gjelder hovedprogrammet, includes, oppslag og alle underbilder.</p>
+<ol>
+<li><strong>Finn bindingene:</strong> <code>FIND</code>, <code>FOR EACH</code>, <code>CAN-FIND</code>, direkte buffere, queries, <code>LIKE</code> og skjulte include-avhengigheter.</li>
+<li><strong>Etabler serveroperasjoner:</strong> samle nært beslektede oppslag og beregninger. Bevar validering og oppdateringsrekkefølge.</li>
+<li><strong>Bytt datagrunnlag:</strong> bind GUI til avtalte temp-tabeller og datasett. Skill databasenøkler fra midlertidige rad-ID-er.</li>
+<li><strong>Bevis frikoblingen:</strong> kontroller den kompilerte databasereferanselisten, og kjør klienttesten med <code>NUM-DBS = 0</code>.</li>
+</ol>
+
+<h2>ADM2 krever mer enn å flytte FIND-setninger</h2>
+<p>SDO-er og SmartLinks kan bære både data, tilstand og hendelser. Derfor må man først kartlegge og deretter erstatte kontrollert:</p>
+<table>
+<tr><th>Kartlegg først</th><th>Erstatt kontrollert</th></tr>
+<tr><td>initializeObject og superprosedyrer</td><td>Eksplisitt JukeBox-lesing og -lagring</td></tr>
+<tr><td>Data-, update- og navigasjonslinker, og child-objekter</td><td>Egne modeller for valgt rad og redigeringsutkast</td></tr>
+<tr><td>Låsing, transaksjoner og generert kode</td><td>Tydelig init, visning, fanebytte og nedstenging</td></tr>
+</table>
+
+<h2>Uten rammeverk må grensene etableres</h2>
+<p>Et selvstendig gammelt vindu kan skjule mye ansvar i lokale variabler. Løsningen er å trekke ut logikken:</p>
+<ul>
+<li>skill beregning fra verdier i widgeter,</li>
+<li>beskriv lesing og oppdatering som operasjoner,</li>
+<li>avklar filtilgang, dialoger og eksterne sideeffekter,</li>
+<li>bygg en klientkontrakt med temp-tabeller eller datasett med faste nøkler,</li>
+<li>bruk en JukeBox-adapter mot headless serverrutiner, slik at resultatet blir det samme ved menystart og programoppslag.</li>
+</ul>
+
+<h2>PRS først: fra OCX til .NET og 64-bit</h2>
+<p>OCX-migreringen moderniserer grensesnittet. Flytting av databasekall er et eget arbeid. Ved OCX-migreringen gjelder dette:</p>
+<ul>
+<li><strong>Komponenter:</strong> OCX-avhengigheter erstattes med .NET-komponenter og egnede native kontroller via ABL-adaptere.</li>
+<li><strong>Initialisering:</strong> opprett host før native realisering, og hold host og hendelsesmottaker atskilt.</li>
+<li><strong>Kontrakter:</strong> kontroller eventnavn, parametere, enum-verdier, bilder, fonter og filformater.</li>
+<li><strong>Brukbarhet:</strong> test første fane, dock og resize, splitter, tabrekkefølge, snarveier og rad/detalj-synkronisering.</li>
+</ul>
+
+<h2>ABL-adaptere bevarer de kjente grensesnittene</h2>
+<table>
+<tr><th>Område</th><th>Erstatning / adapter</th><th>Det som må beholdes</th></tr>
+<tr><td>Faner</td><td>PrsTabControl / JBoxNativeTabFolder</td><td>Side-ID-er, aktiv side og riktige brukerhendelser</td></tr>
+<tr><td>Grid</td><td>PrsFlexGrid; DataGridView i statistikk</td><td>Kolonner, typer, sortering, fokus og filformat</td></tr>
+<tr><td>Tre og meny</td><td>JBoxNativeMenuTree / NativeNavMenu</td><td>Nøkler, nodevalg, callbacks og navigasjon</td></tr>
+<tr><td>Host og levetid</td><td>Tidlig PrsUiHost med kontrollert eierskap</td><td>Hendelser, docking, lukking og Dispose</td></tr>
+</table>
+
+<h2>Avhengigheter må med helt til WebClient</h2>
+<p>En <code>.w</code>-fil som finnes, er ikke det samme som et kjørbart program.</p>
+<table>
+<tr><th>Problem i ny klient</th><th>Typisk årsak</th><th>Riktig kontroll</th></tr>
+<tr><td>«This version … does not allow compiles»</td><td>Manglende eller feil <code>.r</code> ved dynamisk kall</td><td>Kompiler og distribuer hele kallkjeden</td></tr>
+<tr><td>«Database … not connected»</td><td>En GUI-avhengighet har fortsatt databasebinding</td><td>Finn bindingen, flytt koden og rekompiler</td></tr>
+<tr><td>Manglende adm2/smart.p, bilde eller DLL</td><td>Avhengigheten er ikke med, eller ikke støttet</td><td>Avklar migrering, manifest og runtime</td></tr>
+<tr><td>Tom første fane eller blinkende vindu</td><td>Feil rekkefølge for init og visning</td><td>Test faktisk oppstart og barnenes livssyklus</td></tr>
+</table>
+
+<div class="explain"><strong>Utdypning.</strong> Den vanligste feilen i dette steget er at alt kompilerer, men et dynamisk kalt program mangler i distribusjonen. Derfor skal kontrollen gjøres på hele kallkjeden, ikke bare på den filen man endret.</div>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

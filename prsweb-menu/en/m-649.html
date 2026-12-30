@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice register</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6b82;--line:#e4e9f2;--brand:#0b5fff;--bg:#f6f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.bar{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}
+.bar .brand{font-weight:800}
+.lang a{color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:.88em}
+.lang a.active{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+header.pg{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;padding:30px 0 40px}
+header.pg h1{margin:6px 0 6px;font-size:2em}
+header.pg p{margin:0;color:#cbd5e1;max-width:820px}
+.crumbs{font-size:.88em;color:#94a3b8}
+.home{display:inline-block;font-size:.85em;color:#cbd5e1;text-decoration:none;border:1px solid #475569;border-radius:6px;padding:2px 10px;margin-bottom:8px}
+.home:hover{background:#334155}
+.crumbs a{color:#cbd5e1}
+.tag{display:inline-block;font-size:.75em;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff4e5;color:#9a5a00;margin-left:8px;vertical-align:middle}
+.tag.ok{background:#e7f8ef;color:#0a6b3a}
+section{padding:30px 0}
+h2{font-size:1.4em;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 8px;font-size:1.05em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95em}
+th{background:#f1f5fb}
+code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{background:#fff8e1;border-left:4px solid #f0b400;padding:12px 16px;border-radius:10px;color:#5c4400}
+.mer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+.tree ul{list-style:none;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:8px 0}
+footer{color:var(--muted);font-size:.88em;padding:24px 0 40px}
+.lvl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:800px){.lvl{grid-template-columns:1fr}}
+.mer{cursor:zoom-in;position:relative}
+.mer:hover::after{content:"⤢";position:absolute;right:10px;top:6px;font-size:1.1em;color:#64748b;background:#fff;padding:0 7px;border-radius:6px;border:1px solid #e4e9f2}
+#dia-overlay{position:fixed;inset:0;background:rgba(15,27,45,.94);display:none;z-index:999;overflow:auto;padding:56px 24px 24px}
+#dia-overlay.open{display:block}
+#dia-overlay .dia-box{background:#fff;border-radius:12px;padding:20px;min-height:calc(100vh - 100px)}
+#dia-overlay .dia-box svg{width:100%!important;height:auto!important;max-width:none!important}
+#dia-close{position:fixed;top:12px;right:18px;background:#fff;color:#0f1b2d;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;z-index:1000}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body>
+<div class="bar"><div class="wrap"><div class="brand">PRSDoc · PRSWeb</div><nav class="lang" aria-label="Language"><a href="../no/m-649.html" lang="no" data-lang="no">Norsk</a><a href="../sv/m-649.html" lang="sv" data-lang="sv">Svenska</a><a href="m-649.html" lang="en" data-lang="en" class="active">English</a></nav></div></div>
+<header class="pg"><div class="wrap"><a class="home" href="../../index.html">⌂ Home</a><div class="crumbs"><a href="index.html">PRSWeb menu structure</a> › PRSWeb menu structure › Invoice register</div><h1>Invoice register</h1></div></header>
+<section><div class="wrap"><div class="card" id="sec-toc"><h3>Table of contents</h3><ol><li><a href="#sec-gen">General</a></li><li><a href="#sec-modes">Modes</a></li><li><a href="#sec-purpose">Purpose</a></li><li><a href="#sec-data">Dataview</a></li><li><a href="#sec-cls">Class diagram</a></li><li><a href="#sec-seq">Sequence diagram</a></li><li><a href="#sec-uc">Use cases</a></li><li><a href="#sec-srv">Server routines</a></li><li><a href="#sec-win">Sub-programs and windows</a></li><li><a href="#sec-notes">Notes</a></li></ol></div><div class="card" id="sec-gen"><h3>General</h3><table><tr><th>Program</th><td><code>FakturaRegister.w</code></td></tr><tr><th>Lines</th><td>872</td></tr><tr><th>Status</th><td>Analysed</td></tr></table></div><div class="card" id="sec-modes"><h3>Modes</h3><table><tr><th>Mode</th><th>Purpose</th></tr><tr><td>30</td><td>Invoice register</td></tr></table></div><div class="card" id="sec-purpose"><h3>Purpose</h3><p>Invoice register: choose invoice, view or print as PDF.</p></div><div class="card" id="sec-data"><h3>Dataview</h3><table><tr><th>Table</th><th>Use</th><th>Purpose</th></tr><tr><td>FakturaHode</td><td>reads</td><td>Chosen invoice (Faktura_id), read from the browser</td></tr><tr><td>Butiker</td><td>reads</td><td>Store lookup (Find)</td></tr><tr><td>FakturaHode</td><td>via server routine</td><td>Fetched as PDF in server routine</td></tr></table><div class="mer"><pre class="mermaid">flowchart LR
+  W[&quot;FakturaRegister.w&quot;]
+  T_FakturaHode[(&quot;FakturaHode&quot;)]
+  T_Butiker[(&quot;Butiker&quot;)]
+  T_FakturaHode[(&quot;FakturaHode&quot;)]
+  W --&gt;|reads| T_FakturaHode
+  W --&gt;|reads| T_Butiker
+  W --&gt;|via server routine| T_FakturaHode
+  S_FakturaHode_getBlob_p[&quot;FakturaHode_getBlob.p&quot;]
+  W --&gt;|calls| S_FakturaHode_getBlob_p</pre></div></div><div class="card" id="sec-cls"><h3>Class diagram</h3><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class W[&quot;FakturaRegister.w (window)&quot;]
+  class T_FakturaHode[&quot;FakturaHode (table)&quot;]
+  W ..&gt; T_FakturaHode : reads
+  class T_Butiker[&quot;Butiker (table)&quot;]
+  W ..&gt; T_Butiker : reads
+  class T_FakturaHode[&quot;FakturaHode (table)&quot;]
+  W ..&gt; T_FakturaHode : via server routine
+  class S_FakturaHode_getBlob_p[&quot;FakturaHode_getBlob.p (server routine)&quot;]
+  W --&gt; S_FakturaHode_getBlob_p : calls</pre></div></div><div class="card" id="sec-seq"><h3>Sequence diagram</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant U as User
+  participant W as FakturaRegister.w
+  participant P_FakturaHode_getBlob_p as FakturaHode_getBlob.p
+  U-&gt;&gt;W: selects invoice and &#x27;view&#x27;
+  W-&gt;&gt;U: asks - print to printer (Yes) or screen (No)
+  W-&gt;&gt;P_FakturaHode_getBlob_p: CallServerProc - invoice id|user|choice
+  P_FakturaHode_getBlob_p--&gt;&gt;W: PDF (blob)
+  W--&gt;&gt;U: shows or prints</pre></div></div><div class="card" id="sec-uc"><h3>Use cases</h3><ul><li>Filter invoices</li><li>View invoice</li><li>Print to printer</li><li>Show on screen</li></ul></div><div class="card" id="sec-srv"><h3>Server routines</h3><ul><li>FakturaHode_getBlob.p – Fetches invoice as PDF (blob), with user and printer/screen choice</li></ul></div><div class="card" id="sec-win"><h3>Sub-programs and windows</h3><p>None found in source</p></div><div class="card" id="sec-notes"><h3>Notes</h3><ul><li>The server routine reads FakturaHode and Butiker and returns PDF. Invoice control requires one invoice at a time (conversion document, section 8).</li><li>The window creates ttFakturaHode, which is sent with the call.</li></ul></div><p><a href="index.html">← Back to menu structure</a></p></div></section>
+<footer><div class="wrap">PRSDoc · PRSWeb menydokumentasjon</div></footer>
+<script>mermaid.initialize({startOnLoad:true,securityLevel:'loose'});</script>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script><script>
+(function(){
+  var ov = document.createElement('div');
+  ov.id = 'dia-overlay';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML = '<button id="dia-close" type="button">✕ Esc</button><div class="dia-box"></div>';
+  document.body.appendChild(ov);
+  var box = ov.querySelector('.dia-box');
+  function close(){ ov.classList.remove('open'); box.innerHTML = ''; }
+  function open(m){
+    var svg = m.querySelector('svg');
+    if(!svg) return;
+    var c = svg.cloneNode(true);
+    c.removeAttribute('height');
+    c.style.maxWidth = 'none';
+    box.innerHTML = '';
+    box.appendChild(c);
+    ov.classList.add('open');
+    ov.scrollTop = 0;
+    ov.querySelector('#dia-close').focus();
+  }
+  document.querySelectorAll('.mer').forEach(function(m){
+    m.setAttribute('tabindex','0');
+    m.setAttribute('role','button');
+    m.setAttribute('aria-label','Åpne diagram i fullskjerm');
+    m.addEventListener('click', function(){ open(m); });
+    m.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(m); } });
+  });
+  ov.addEventListener('click', function(e){ if(e.target===ov || e.target.id==='dia-close') close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('open')) close(); });
+})();
+</script>
+</body></html>

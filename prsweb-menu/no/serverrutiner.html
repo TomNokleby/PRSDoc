@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serverrutiner for pakkseddel</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6b82;--line:#e4e9f2;--brand:#0b5fff;--bg:#f6f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.bar{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}
+.bar .brand{font-weight:800}
+.lang a{color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:.88em}
+.lang a.active{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+header.pg{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;padding:30px 0 40px}
+header.pg h1{margin:6px 0 6px;font-size:2em}
+header.pg p{margin:0;color:#cbd5e1;max-width:820px}
+.crumbs{font-size:.88em;color:#94a3b8}
+.home{display:inline-block;font-size:.85em;color:#cbd5e1;text-decoration:none;border:1px solid #475569;border-radius:6px;padding:2px 10px;margin-bottom:8px}
+.home:hover{background:#334155}
+.crumbs a{color:#cbd5e1}
+.tag{display:inline-block;font-size:.75em;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff4e5;color:#9a5a00;margin-left:8px;vertical-align:middle}
+.tag.ok{background:#e7f8ef;color:#0a6b3a}
+section{padding:30px 0}
+h2{font-size:1.4em;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 8px;font-size:1.05em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95em}
+th{background:#f1f5fb}
+code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{background:#fff8e1;border-left:4px solid #f0b400;padding:12px 16px;border-radius:10px;color:#5c4400}
+.mer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+.tree ul{list-style:none;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:8px 0}
+footer{color:var(--muted);font-size:.88em;padding:24px 0 40px}
+.lvl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:800px){.lvl{grid-template-columns:1fr}}
+.mer{cursor:zoom-in;position:relative}
+.mer:hover::after{content:"⤢";position:absolute;right:10px;top:6px;font-size:1.1em;color:#64748b;background:#fff;padding:0 7px;border-radius:6px;border:1px solid #e4e9f2}
+#dia-overlay{position:fixed;inset:0;background:rgba(15,27,45,.94);display:none;z-index:999;overflow:auto;padding:56px 24px 24px}
+#dia-overlay.open{display:block}
+#dia-overlay .dia-box{background:#fff;border-radius:12px;padding:20px;min-height:calc(100vh - 100px)}
+#dia-overlay .dia-box svg{width:100%!important;height:auto!important;max-width:none!important}
+#dia-close{position:fixed;top:12px;right:18px;background:#fff;color:#0f1b2d;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;z-index:1000}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body>
+<div class="bar"><div class="wrap"><div class="brand">PRSDoc · PRSWeb</div><nav class="lang" aria-label="Språk"><a href="serverrutiner.html" lang="no" data-lang="no" class="active">Norsk</a><a href="../sv/serverrutiner.html" lang="sv" data-lang="sv">Svenska</a><a href="../en/serverrutiner.html" lang="en" data-lang="en">English</a></nav></div></div>
+<header class="pg"><div class="wrap"><a class="home" href="../../index.html">⌂ Hjem</a><div class="crumbs"><a href="index.html">Menystruktur PRSWeb</a> › <a href="pakkseddel.html">Pakkseddel</a> › Serverrutiner for pakkseddel</div><h1>Serverrutiner for pakkseddel</h1></div></header>
+<section><div class="wrap"><div class="card" id="srv-toc"><h3>Innholdsfortegnelse</h3><ol><li><a href="#srv-0">pksdl_VareMottak.p</a><ol><li><a href="#srv-0-data">Dataview</a></li><li><a href="#srv-0-cls">Klassediagram</a></li><li><a href="#srv-0-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-1">pksdl_ByttButNr.p</a><ol><li><a href="#srv-1-data">Dataview</a></li><li><a href="#srv-1-cls">Klassediagram</a></li><li><a href="#srv-1-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-2">pksdl_SendtOutlet.p</a><ol><li><a href="#srv-2-data">Dataview</a></li><li><a href="#srv-2-cls">Klassediagram</a></li><li><a href="#srv-2-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-3">pksdl_tildelPalleNr.p</a><ol><li><a href="#srv-3-data">Dataview</a></li><li><a href="#srv-3-cls">Klassediagram</a></li><li><a href="#srv-3-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-4">pksdlhode_skrivfaktura.p</a><ol><li><a href="#srv-4-data">Dataview</a></li><li><a href="#srv-4-cls">Klassediagram</a></li><li><a href="#srv-4-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-5">pksdlhode_skrivpakkseddel.p</a><ol><li><a href="#srv-5-data">Dataview</a></li><li><a href="#srv-5-cls">Klassediagram</a></li><li><a href="#srv-5-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-6">pksdl_Lagerliste.p</a><ol><li><a href="#srv-6-data">Dataview</a></li><li><a href="#srv-6-cls">Klassediagram</a></li><li><a href="#srv-6-seq">Sekvensdiagram</a></li></ol></li><li><a href="#srv-7">pksdl_ArtikkelListe.p</a><ol><li><a href="#srv-7-data">Dataview</a></li><li><a href="#srv-7-cls">Klassediagram</a></li><li><a href="#srv-7-seq">Sekvensdiagram</a></li></ol></li></ol></div><div class="card"><h3>pksdl_VareMottak.p</h3><table><tr><th>Fil</th><td><code>pksdl_VareMottak.p</code></td></tr><tr><th>Linjer</th><td>125</td></tr><tr><th>Brukes av</th><td>Varemottak (meny 642, modus 20)</td></tr><tr><th>Formål</th><td>Innlevering av valgte pakksedler til lager. Går gjennom valgte rader og kontrollerer hver pakkseddel før innlevering.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>PkSdlHode (NO-LOCK, status), PkSdlLinje (FIND FIRST OF PkSdlHode)</td></tr><tr><th>Skriver</th><td>ingen direkte i denne rutinen</td></tr><tr><th>Kaller</th><td>asPakkseddel.p (selve innleveringen), bibl_loggDbFri.p (logg)</td></tr><tr><th>Retur</th><td>ocReturn med feilmelding, eller tom ved suksess. Loggføring av innlevering og eventuell feil</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Ukjent PkSdlId gir feilmelding</li><li>Pakkseddel som er mottatt fra før, avvises</li><li>PkSdlStatus større enn 15 gir melding om at pakkseddelen allerede er innlevert</li><li>Pakkseddel uten varelinjer avvises</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Parameteren iLagereCom (syspara 150/1/3) styrer lagerkommandoen</li><li>Selve statusendringen og lageroppdateringen skjer i asPakkseddel.p, som ikke er lest ennå</li></ul><span id="srv-0"></span><h3 id="srv-0-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdl_VareMottak.p&quot;]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_PkSdlLinje[(&quot;PkSdlLinje&quot;)]
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_PkSdlLinje
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlLinje</pre></div><h3 id="srv-0-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlBehandling[&quot;PkSdlBehandling (container)&quot;]
+  class R[&quot;pksdl_VareMottak.p (server .p)&quot;]
+  C_PkSdlBehandling ..&gt; R : modus 20
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser
+  class T_PkSdlLinje[&quot;PkSdlLinje (tabell)&quot;]
+  R ..&gt; T_PkSdlLinje : leser
+  class K_asPakkseddel_p[&quot;asPakkseddel.p (rutine)&quot;]
+  R --&gt; K_asPakkseddel_p : kaller
+  class K_bibl_loggDbFri_p[&quot;bibl_loggDbFri.p (rutine)&quot;]
+  R --&gt; K_bibl_loggDbFri_p : kaller</pre></div><h3 id="srv-0-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlBehandling
+  participant R as pksdl_VareMottak.p
+  participant T_PkSdlHode as PkSdlHode
+  participant T_PkSdlLinje as PkSdlLinje
+  participant K_asPakkseddel_p as asPakkseddel.p
+  participant K_bibl_loggDbFri_p as bibl_loggDbFri.p
+  B-&gt;&gt;C: velger og starter (modus 20)
+  C-&gt;&gt;R: processRowsNoMessage
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_PkSdlLinje: leser
+  R-&gt;&gt;K_asPakkseddel_p: kaller
+  R-&gt;&gt;K_bibl_loggDbFri_p: kaller
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdl_ByttButNr.p</h3><table><tr><th>Fil</th><td><code>pksdl_ByttButNr.p</code></td></tr><tr><th>Linjer</th><td>356</td></tr><tr><th>Brukes av</th><td>Bytte butikknr. på pakkseddel (meny 644, modus 10)</td></tr><tr><th>Formål</th><td>Bytter butikknummer på pakkseddelen og beregner nye priser for den nye butikken. Prisen hentes fra butikkens prisprofil.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>PkSdlHode (FIND LAST, status 10), PkSdlLinje, PkSdlPris, Butiker, clButiker, ArtPris, ImpKonv, BestHode</td></tr><tr><th>Skriver</th><td>PkSdlPris (NyPris, NyInnkjopsPris, NyVarekost, NyRab1%, NyDB%), ArtPris (kopi eller ny rad), BestHode (sletter)</td></tr><tr><th>Kaller</th><td>rArtPrisKalkyle (NyArtPris, KopierArtPris), bibl_loggDbFri.p (logg)</td></tr><tr><th>Retur</th><td>ocReturn med feilmelding, eller tom ved suksess</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Arbeider bare med pakksedler med PkSdlStatus 10 (åpne)</li><li>Pakkseddel uten linjer behandles ikke</li><li>Manglende ArtPris for ny profil opprettes eller kopieres</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Sletter BestHode-poster for artikler på pakkseddelen før bytte (løkke med EXCLUSIVE-LOCK)</li><li>Outlet-butikklisten hentes fra syspara 22/5/2, netbutikk fra syspara 150/1/3</li><li>Kjedens butikk hentes fra clButiker (syspara 5/1/1)</li></ul><span id="srv-1"></span><h3 id="srv-1-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdl_ByttButNr.p&quot;]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_PkSdlLinje[(&quot;PkSdlLinje&quot;)]
+  T_PkSdlPris[(&quot;PkSdlPris&quot;)]
+  T_Butiker[(&quot;Butiker&quot;)]
+  T_clButiker[(&quot;clButiker&quot;)]
+  T_ArtPris[(&quot;ArtPris&quot;)]
+  T_ImpKonv[(&quot;ImpKonv&quot;)]
+  T_BestHode[(&quot;BestHode&quot;)]
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_PkSdlLinje
+  R --&gt;|leser| T_PkSdlPris
+  R --&gt;|leser| T_Butiker
+  R --&gt;|leser| T_clButiker
+  R --&gt;|leser| T_ArtPris
+  R --&gt;|leser| T_ImpKonv
+  R --&gt;|leser| T_BestHode
+  R --&gt;|skriver| T_PkSdlPris
+  R --&gt;|skriver| T_ArtPris
+  R --&gt;|skriver| T_BestHode
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlPris
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlLinje
+  T_PkSdlPris -.-&gt;|PkSdlId + ArtikkelNr| T_PkSdlLinje</pre></div><h3 id="srv-1-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlBehandling[&quot;PkSdlBehandling (container)&quot;]
+  class R[&quot;pksdl_ByttButNr.p (server .p)&quot;]
+  C_PkSdlBehandling ..&gt; R : modus 10
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser
+  class T_PkSdlLinje[&quot;PkSdlLinje (tabell)&quot;]
+  R ..&gt; T_PkSdlLinje : leser
+  class T_PkSdlPris[&quot;PkSdlPris (tabell)&quot;]
+  R ..&gt; T_PkSdlPris : leser og skriver
+  class T_Butiker[&quot;Butiker (tabell)&quot;]
+  R ..&gt; T_Butiker : leser
+  class T_clButiker[&quot;clButiker (tabell)&quot;]
+  R ..&gt; T_clButiker : leser
+  class T_ArtPris[&quot;ArtPris (tabell)&quot;]
+  R ..&gt; T_ArtPris : leser og skriver
+  class T_ImpKonv[&quot;ImpKonv (tabell)&quot;]
+  R ..&gt; T_ImpKonv : leser
+  class T_BestHode[&quot;BestHode (tabell)&quot;]
+  R ..&gt; T_BestHode : leser og skriver
+  class K_rArtPrisKalkyle[&quot;rArtPrisKalkyle (rutine)&quot;]
+  R --&gt; K_rArtPrisKalkyle : kaller
+  class K_bibl_loggDbFri_p[&quot;bibl_loggDbFri.p (rutine)&quot;]
+  R --&gt; K_bibl_loggDbFri_p : kaller</pre></div><h3 id="srv-1-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlBehandling
+  participant R as pksdl_ByttButNr.p
+  participant T_PkSdlHode as PkSdlHode
+  participant T_PkSdlLinje as PkSdlLinje
+  participant T_PkSdlPris as PkSdlPris
+  participant T_Butiker as Butiker
+  participant T_clButiker as clButiker
+  participant T_ArtPris as ArtPris
+  participant T_ImpKonv as ImpKonv
+  participant T_BestHode as BestHode
+  participant K_rArtPrisKalkyle as rArtPrisKalkyle
+  participant K_bibl_loggDbFri_p as bibl_loggDbFri.p
+  B-&gt;&gt;C: velger og starter (modus 10)
+  C-&gt;&gt;R: processRowsNoMessage
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_PkSdlLinje: leser
+  R-&gt;&gt;T_PkSdlPris: leser
+  R-&gt;&gt;T_Butiker: leser
+  R-&gt;&gt;T_clButiker: leser
+  R-&gt;&gt;T_ArtPris: leser
+  R-&gt;&gt;T_ImpKonv: leser
+  R-&gt;&gt;T_BestHode: leser
+  R-&gt;&gt;T_PkSdlPris: skriver
+  R-&gt;&gt;T_ArtPris: skriver
+  R-&gt;&gt;T_BestHode: skriver
+  R-&gt;&gt;K_rArtPrisKalkyle: kaller
+  R-&gt;&gt;K_bibl_loggDbFri_p: kaller
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdl_SendtOutlet.p</h3><table><tr><th>Fil</th><td><code>pksdl_SendtOutlet.p</code></td></tr><tr><th>Linjer</th><td>282</td></tr><tr><th>Brukes av</th><td>Marker som sendt Outlet (meny 648, modus 40)</td></tr><tr><th>Formål</th><td>Markerer valgte pakksedler som bestilt til Outlet og sender en bestillingsmail. Kan også avbryte bestillingen (avbestilling).</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>PkSdlHode (EXCLUSIVE-LOCK), syspara 22/5/2 (Outlet-liste), ttBestillt (temp-tabell)</td></tr><tr><th>Skriver</th><td>PkSdlHode (settBestillt), ttBestillt (temp-tabell for e-post)</td></tr><tr><th>Kaller</th><td>settBestillt (intern), sendeBestillingsMail (intern), cls.SendEMail.SendEMail</td></tr><tr><th>Retur</th><td>obOK er sann når ocReturn er tom. ocReturn lister pakksedler som allerede er bestilt, og om avbestilling er avbrutt</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Pakksedler som allerede er bestilt, gir melding og blir ikke behandlet på nytt</li><li>Ingen e-post og ingen markering hvis det finnes feil i listen (ocReturn ikke tom)</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Mailteksten og mottakeradressen styres av butikknummer 10 (Vestby) og 40 (Algard)</li><li>Selve e-postversjonen gjøres av SendEMail-klassen</li></ul><span id="srv-2"></span><h3 id="srv-2-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdl_SendtOutlet.p&quot;]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_SysPara_22_5_2[(&quot;SysPara 22-5-2&quot;)]
+  T_ttBestillt__temp_[(&quot;ttBestillt (temp)&quot;)]
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_SysPara_22_5_2
+  R --&gt;|skriver| T_PkSdlHode
+  R --&gt;|skriver| T_ttBestillt__temp_</pre></div><h3 id="srv-2-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlBehandling[&quot;PkSdlBehandling (container)&quot;]
+  class R[&quot;pksdl_SendtOutlet.p (server .p)&quot;]
+  C_PkSdlBehandling ..&gt; R : modus 40
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser og skriver
+  class T_SysPara_22_5_2[&quot;SysPara 22-5-2 (tabell)&quot;]
+  R ..&gt; T_SysPara_22_5_2 : leser
+  class T_ttBestillt__temp_[&quot;ttBestillt (temp) (tabell)&quot;]
+  R ..&gt; T_ttBestillt__temp_ : skriver
+  class K_settBestillt[&quot;settBestillt (rutine)&quot;]
+  R --&gt; K_settBestillt : kaller
+  class K_sendeBestillingsMail[&quot;sendeBestillingsMail (rutine)&quot;]
+  R --&gt; K_sendeBestillingsMail : kaller
+  class K_cls_SendEMail[&quot;cls.SendEMail (rutine)&quot;]
+  R --&gt; K_cls_SendEMail : kaller</pre></div><h3 id="srv-2-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlBehandling
+  participant R as pksdl_SendtOutlet.p
+  participant T_PkSdlHode as PkSdlHode
+  participant T_SysPara_22_5_2 as SysPara 22-5-2
+  participant T_ttBestillt__temp_ as ttBestillt (temp)
+  participant K_settBestillt as settBestillt
+  participant K_sendeBestillingsMail as sendeBestillingsMail
+  participant K_cls_SendEMail as cls.SendEMail
+  B-&gt;&gt;C: velger og starter (modus 40)
+  C-&gt;&gt;R: processRowsNoMessage
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_SysPara_22_5_2: leser
+  R-&gt;&gt;T_PkSdlHode: skriver
+  R-&gt;&gt;T_ttBestillt__temp_: skriver
+  R-&gt;&gt;K_settBestillt: kaller
+  R-&gt;&gt;K_sendeBestillingsMail: kaller
+  R-&gt;&gt;K_cls_SendEMail: kaller
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdl_tildelPalleNr.p</h3><table><tr><th>Fil</th><td><code>pksdl_tildelPalleNr.p</code></td></tr><tr><th>Linjer</th><td>64</td></tr><tr><th>Brukes av</th><td>Tildel pallenr (pakkseddel)</td></tr><tr><th>Formål</th><td>Gir hver valgt pakkseddel et nytt pallenummer fra en løpende teller.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>PkSdlHode (EXCLUSIVE-LOCK), SysPara (teller)</td></tr><tr><th>Skriver</th><td>PkSdlHode.cPalleNr, SysPara (sist brukte pallenr, syspara 22/5/4)</td></tr><tr><th>Kaller</th><td>finn_og_sett_sistePalleNr.p (hvis telleren er 0), bibl_loggDbFri.p</td></tr><tr><th>Retur</th><td>ocReturn er alltid tom</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Hvis telleren er 0 finnes sist brukte pallenr først</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Telleren økes før hver pakkseddel, og den nye verdien lagres i SysPara</li><li>Hver tildeling logges</li></ul><span id="srv-3"></span><h3 id="srv-3-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdl_tildelPalleNr.p&quot;]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_SysPara_22_5_4[(&quot;SysPara 22-5-4&quot;)]
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_SysPara_22_5_4
+  R --&gt;|skriver| T_PkSdlHode
+  R --&gt;|skriver| T_SysPara_22_5_4</pre></div><h3 id="srv-3-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlBehandling[&quot;PkSdlBehandling (container)&quot;]
+  class R[&quot;pksdl_tildelPalleNr.p (server .p)&quot;]
+  C_PkSdlBehandling ..&gt; R : tildeling
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser og skriver
+  class T_SysPara_22_5_4[&quot;SysPara 22-5-4 (tabell)&quot;]
+  R ..&gt; T_SysPara_22_5_4 : leser og skriver
+  class K_finn_og_sett_sistePalleNr_p[&quot;finn_og_sett_sistePalleNr.p (rutine)&quot;]
+  R --&gt; K_finn_og_sett_sistePalleNr_p : kaller
+  class K_bibl_loggDbFri_p[&quot;bibl_loggDbFri.p (rutine)&quot;]
+  R --&gt; K_bibl_loggDbFri_p : kaller</pre></div><h3 id="srv-3-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlBehandling
+  participant R as pksdl_tildelPalleNr.p
+  participant T_PkSdlHode as PkSdlHode
+  participant T_SysPara_22_5_4 as SysPara 22-5-4
+  participant K_finn_og_sett_sistePalleNr_p as finn_og_sett_sistePalleNr.p
+  participant K_bibl_loggDbFri_p as bibl_loggDbFri.p
+  B-&gt;&gt;C: velger og starter (tildeling)
+  C-&gt;&gt;R: processRowsNoMessage
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_SysPara_22_5_4: leser
+  R-&gt;&gt;T_PkSdlHode: skriver
+  R-&gt;&gt;T_SysPara_22_5_4: skriver
+  R-&gt;&gt;K_finn_og_sett_sistePalleNr_p: kaller
+  R-&gt;&gt;K_bibl_loggDbFri_p: kaller
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdlhode_skrivfaktura.p</h3><table><tr><th>Fil</th><td><code>pksdlhode_skrivfaktura.p</code></td></tr><tr><th>Linjer</th><td>124</td></tr><tr><th>Brukes av</th><td>Fakturakontroll og skriv faktura (meny 643, modus 30)</td></tr><tr><th>Formål</th><td>Skriver ut faktura for pakkseddelen. Finner fakturaen via FakturaNr på pakkseddelen.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>Bruker, Butiker, PkSdlHode (NO-LOCK), FakturaHode</td></tr><tr><th>Skriver</th><td>PkSdlHode (EXCLUSIVE-LOCK etter utskrift)</td></tr><tr><th>Kaller</th><td>skrivfaktura.p (utskrift av faktura), PUBLISH skipInitJukeBox, initjukebox.i</td></tr><tr><th>Retur</th><td>ocReturn tom ved utskrift, ellers feilmelding</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Sjekker om det finnes faktura for pakkseddelen før utskrift</li><li>Hvis fakturaen ikke finnes, returneres feilmelding</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Utskriftsformat 1 og valgt skriver (cPrinter) sendes til skrivfaktura.p</li><li>PkSdlHode oppdateres etter utskrift</li></ul><span id="srv-4"></span><h3 id="srv-4-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdlhode_skrivfaktura.p&quot;]
+  T_Bruker[(&quot;Bruker&quot;)]
+  T_Butiker[(&quot;Butiker&quot;)]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_FakturaHode[(&quot;FakturaHode&quot;)]
+  R --&gt;|leser| T_Bruker
+  R --&gt;|leser| T_Butiker
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_FakturaHode
+  R --&gt;|skriver| T_PkSdlHode</pre></div><h3 id="srv-4-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlHode_w[&quot;PkSdlHode.w (container)&quot;]
+  class R[&quot;pksdlhode_skrivfaktura.p (server .p)&quot;]
+  C_PkSdlHode_w ..&gt; R : modus 30
+  class T_Bruker[&quot;Bruker (tabell)&quot;]
+  R ..&gt; T_Bruker : leser
+  class T_Butiker[&quot;Butiker (tabell)&quot;]
+  R ..&gt; T_Butiker : leser
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser og skriver
+  class T_FakturaHode[&quot;FakturaHode (tabell)&quot;]
+  R ..&gt; T_FakturaHode : leser
+  class K_skrivfaktura_p[&quot;skrivfaktura.p (rutine)&quot;]
+  R --&gt; K_skrivfaktura_p : kaller</pre></div><h3 id="srv-4-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlHode.w
+  participant R as pksdlhode_skrivfaktura.p
+  participant T_Bruker as Bruker
+  participant T_Butiker as Butiker
+  participant T_PkSdlHode as PkSdlHode
+  participant T_FakturaHode as FakturaHode
+  participant K_skrivfaktura_p as skrivfaktura.p
+  B-&gt;&gt;C: velger og starter (modus 30)
+  C-&gt;&gt;R: RUN
+  R-&gt;&gt;T_Bruker: leser
+  R-&gt;&gt;T_Butiker: leser
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_FakturaHode: leser
+  R-&gt;&gt;T_PkSdlHode: skriver
+  R-&gt;&gt;K_skrivfaktura_p: kaller
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdlhode_skrivpakkseddel.p</h3><table><tr><th>Fil</th><td><code>pksdlhode_skrivpakkseddel.p</code></td></tr><tr><th>Linjer</th><td>114</td></tr><tr><th>Brukes av</th><td>Skriv pakkseddel</td></tr><tr><th>Formål</th><td>Skriver ut pakkseddelen på valgt skriver.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>Bruker, Butiker, PkSdlHode (NO-LOCK)</td></tr><tr><th>Skriver</th><td>ingen i denne rutinen</td></tr><tr><th>Kaller</th><td>skrivpakkseddel.p (utskrift av pakkseddel), PUBLISH skipInitJukeBox, initjukebox.i</td></tr><tr><th>Retur</th><td>ocReturn tom ved utskrift, ellers feilmelding</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Finner pakkseddelen via PkSdlId</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Utskriftsformat 1 sendes til skrivpakkseddel.p</li></ul><span id="srv-5"></span><h3 id="srv-5-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdlhode_skrivpakkseddel.p&quot;]
+  T_Bruker[(&quot;Bruker&quot;)]
+  T_Butiker[(&quot;Butiker&quot;)]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  R --&gt;|leser| T_Bruker
+  R --&gt;|leser| T_Butiker
+  R --&gt;|leser| T_PkSdlHode</pre></div><h3 id="srv-5-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlHode_w[&quot;PkSdlHode.w (container)&quot;]
+  class R[&quot;pksdlhode_skrivpakkseddel.p (server .p)&quot;]
+  C_PkSdlHode_w ..&gt; R : utskrift
+  class T_Bruker[&quot;Bruker (tabell)&quot;]
+  R ..&gt; T_Bruker : leser
+  class T_Butiker[&quot;Butiker (tabell)&quot;]
+  R ..&gt; T_Butiker : leser
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser
+  class K_skrivpakkseddel_p[&quot;skrivpakkseddel.p (rutine)&quot;]
+  R --&gt; K_skrivpakkseddel_p : kaller</pre></div><h3 id="srv-5-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlHode.w
+  participant R as pksdlhode_skrivpakkseddel.p
+  participant T_Bruker as Bruker
+  participant T_Butiker as Butiker
+  participant T_PkSdlHode as PkSdlHode
+  participant K_skrivpakkseddel_p as skrivpakkseddel.p
+  B-&gt;&gt;C: velger og starter (utskrift)
+  C-&gt;&gt;R: RUN
+  R-&gt;&gt;T_Bruker: leser
+  R-&gt;&gt;T_Butiker: leser
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;K_skrivpakkseddel_p: kaller
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdl_Lagerliste.p</h3><table><tr><th>Fil</th><td><code>pksdl_Lagerliste.p</code></td></tr><tr><th>Linjer</th><td>207</td></tr><tr><th>Brukes av</th><td>Lagerliste pakkseddel</td></tr><tr><th>Formål</th><td>Bygger lagerlisten for pakkseddelen, med antall og verdi per artikkel og varekost.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>PkSdlHode (NO-LOCK), PkSdlMottak, PkSdlLinje, PkSdlPris, ArtBas, Hovedkategori, Anv-Kod, ArtPris</td></tr><tr><th>Skriver</th><td>ttLagerListe (temp-tabell: antall og verdi per artikkel, L10 og L40, varekost)</td></tr><tr><th>Kaller</th><td>ingen interne kall utover utskriftsfilen (SEARCH)</td></tr><tr><th>Retur</th><td>obOK sann og ocReturn med filnavn ved suksess. Ellers obOK usann og &#x27;** Fant ikke data.&#x27;</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Hopper over linjer uten PkSdlPris</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Artikkelprisen hentes fra ArtPris profil 2, eller første profil hvis den ikke finnes</li><li>Feltene i ttLagerListe er ArtikkelNr, Varetekst, LevKod, LevFargKod, grupper, innkjøpspris, antall og verdi per lager</li></ul><span id="srv-6"></span><h3 id="srv-6-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdl_Lagerliste.p&quot;]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_PkSdlMottak[(&quot;PkSdlMottak&quot;)]
+  T_PkSdlLinje[(&quot;PkSdlLinje&quot;)]
+  T_PkSdlPris[(&quot;PkSdlPris&quot;)]
+  T_ArtBas[(&quot;ArtBas&quot;)]
+  T_Hovedkategori[(&quot;Hovedkategori&quot;)]
+  T_Anv_Kod[(&quot;Anv-Kod&quot;)]
+  T_ArtPris[(&quot;ArtPris&quot;)]
+  T_ttLagerListe__temp_[(&quot;ttLagerListe (temp)&quot;)]
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_PkSdlMottak
+  R --&gt;|leser| T_PkSdlLinje
+  R --&gt;|leser| T_PkSdlPris
+  R --&gt;|leser| T_ArtBas
+  R --&gt;|leser| T_Hovedkategori
+  R --&gt;|leser| T_Anv_Kod
+  R --&gt;|leser| T_ArtPris
+  R --&gt;|skriver| T_ttLagerListe__temp_
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlPris
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlLinje
+  T_PkSdlPris -.-&gt;|PkSdlId + ArtikkelNr| T_PkSdlLinje</pre></div><h3 id="srv-6-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlBehandling[&quot;PkSdlBehandling (container)&quot;]
+  class R[&quot;pksdl_Lagerliste.p (server .p)&quot;]
+  C_PkSdlBehandling ..&gt; R : rapport
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser
+  class T_PkSdlMottak[&quot;PkSdlMottak (tabell)&quot;]
+  R ..&gt; T_PkSdlMottak : leser
+  class T_PkSdlLinje[&quot;PkSdlLinje (tabell)&quot;]
+  R ..&gt; T_PkSdlLinje : leser
+  class T_PkSdlPris[&quot;PkSdlPris (tabell)&quot;]
+  R ..&gt; T_PkSdlPris : leser
+  class T_ArtBas[&quot;ArtBas (tabell)&quot;]
+  R ..&gt; T_ArtBas : leser
+  class T_Hovedkategori[&quot;Hovedkategori (tabell)&quot;]
+  R ..&gt; T_Hovedkategori : leser
+  class T_Anv_Kod[&quot;Anv-Kod (tabell)&quot;]
+  R ..&gt; T_Anv_Kod : leser
+  class T_ArtPris[&quot;ArtPris (tabell)&quot;]
+  R ..&gt; T_ArtPris : leser
+  class T_ttLagerListe__temp_[&quot;ttLagerListe (temp) (tabell)&quot;]
+  R ..&gt; T_ttLagerListe__temp_ : skriver</pre></div><h3 id="srv-6-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlBehandling
+  participant R as pksdl_Lagerliste.p
+  participant T_PkSdlHode as PkSdlHode
+  participant T_PkSdlMottak as PkSdlMottak
+  participant T_PkSdlLinje as PkSdlLinje
+  participant T_PkSdlPris as PkSdlPris
+  participant T_ArtBas as ArtBas
+  participant T_Hovedkategori as Hovedkategori
+  participant T_Anv_Kod as Anv-Kod
+  participant T_ArtPris as ArtPris
+  participant T_ttLagerListe__temp_ as ttLagerListe (temp)
+  B-&gt;&gt;C: velger og starter (rapport)
+  C-&gt;&gt;R: processRowsNoMessage
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_PkSdlMottak: leser
+  R-&gt;&gt;T_PkSdlLinje: leser
+  R-&gt;&gt;T_PkSdlPris: leser
+  R-&gt;&gt;T_ArtBas: leser
+  R-&gt;&gt;T_Hovedkategori: leser
+  R-&gt;&gt;T_Anv_Kod: leser
+  R-&gt;&gt;T_ArtPris: leser
+  R-&gt;&gt;T_ttLagerListe__temp_: skriver
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><div class="card"><h3>pksdl_ArtikkelListe.p</h3><table><tr><th>Fil</th><td><code>pksdl_ArtikkelListe.p</code></td></tr><tr><th>Linjer</th><td>278</td></tr><tr><th>Brukes av</th><td>Artikkelliste pakkseddel</td></tr><tr><th>Formål</th><td>Bygger artikkellisten for pakkseddelen, med størrelse, innkjøpspris og pallenummer.</td></tr><tr><th>Parametere</th><td>icParam (modus eller parameter), ihBuffer (valgte rader), icSessionId; ut: ocReturn (melding) og obOK (suksess)</td></tr><tr><th>Leser</th><td>PkSdlHode (NO-LOCK), PkSdlMottak, PkSdlLinje, PkSdlPris, StrKonv, ArtBas, Hovedkategori, Anv-Kod, ArtPris</td></tr><tr><th>Skriver</th><td>ttArtikkelListe (temp-tabell: én rad per artikkel og størrelse)</td></tr><tr><th>Kaller</th><td>ingen interne kall utover utskriftsfilen (SEARCH)</td></tr><tr><th>Retur</th><td>obOK sann og ocReturn med filnavn ved suksess. Ellers obOK usann og &#x27;** Fant ikke data.&#x27;</td></tr></table><h3 style="margin-top:14px">Kontroller</h3><ul><li>Hopper over linjer uten PkSdlPris</li></ul><h3 style="margin-top:14px">Merknader</h3><ul><li>Størrelse slås opp via StrKonv for hver linje</li><li>Innkjøpspris hentes fra PkSdlPris</li><li>Variabelen for filnavn heter cLagerListe, samme navn som i lagerlisten</li></ul><span id="srv-7"></span><h3 id="srv-7-data">Dataview</h3><p>Viser hvilke tabeller rutinen leser og skriver. Stiplede linjer er koblinger mellom PkSdl-tabellene som er verifisert i kode.</p><div class="mer"><pre class="mermaid">flowchart LR
+  R[&quot;pksdl_ArtikkelListe.p&quot;]
+  T_PkSdlHode[(&quot;PkSdlHode&quot;)]
+  T_PkSdlMottak[(&quot;PkSdlMottak&quot;)]
+  T_PkSdlLinje[(&quot;PkSdlLinje&quot;)]
+  T_PkSdlPris[(&quot;PkSdlPris&quot;)]
+  T_StrKonv[(&quot;StrKonv&quot;)]
+  T_ArtBas[(&quot;ArtBas&quot;)]
+  T_Hovedkategori[(&quot;Hovedkategori&quot;)]
+  T_Anv_Kod[(&quot;Anv-Kod&quot;)]
+  T_ArtPris[(&quot;ArtPris&quot;)]
+  T_ttArtikkelListe__temp_[(&quot;ttArtikkelListe (temp)&quot;)]
+  R --&gt;|leser| T_PkSdlHode
+  R --&gt;|leser| T_PkSdlMottak
+  R --&gt;|leser| T_PkSdlLinje
+  R --&gt;|leser| T_PkSdlPris
+  R --&gt;|leser| T_StrKonv
+  R --&gt;|leser| T_ArtBas
+  R --&gt;|leser| T_Hovedkategori
+  R --&gt;|leser| T_Anv_Kod
+  R --&gt;|leser| T_ArtPris
+  R --&gt;|skriver| T_ttArtikkelListe__temp_
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlPris
+  T_PkSdlHode -.-&gt;|PkSdlId| T_PkSdlLinje
+  T_PkSdlPris -.-&gt;|PkSdlId + ArtikkelNr| T_PkSdlLinje</pre></div><h3 id="srv-7-cls">Klassediagram</h3><p>Kallende program er utledet av modusen i tabellen over og av klassediagrammet for pakkseddel. Ikke verifisert per rutine i kildekoden.</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class C_PkSdlBehandling[&quot;PkSdlBehandling (container)&quot;]
+  class R[&quot;pksdl_ArtikkelListe.p (server .p)&quot;]
+  C_PkSdlBehandling ..&gt; R : rapport
+  class T_PkSdlHode[&quot;PkSdlHode (tabell)&quot;]
+  R ..&gt; T_PkSdlHode : leser
+  class T_PkSdlMottak[&quot;PkSdlMottak (tabell)&quot;]
+  R ..&gt; T_PkSdlMottak : leser
+  class T_PkSdlLinje[&quot;PkSdlLinje (tabell)&quot;]
+  R ..&gt; T_PkSdlLinje : leser
+  class T_PkSdlPris[&quot;PkSdlPris (tabell)&quot;]
+  R ..&gt; T_PkSdlPris : leser
+  class T_StrKonv[&quot;StrKonv (tabell)&quot;]
+  R ..&gt; T_StrKonv : leser
+  class T_ArtBas[&quot;ArtBas (tabell)&quot;]
+  R ..&gt; T_ArtBas : leser
+  class T_Hovedkategori[&quot;Hovedkategori (tabell)&quot;]
+  R ..&gt; T_Hovedkategori : leser
+  class T_Anv_Kod[&quot;Anv-Kod (tabell)&quot;]
+  R ..&gt; T_Anv_Kod : leser
+  class T_ArtPris[&quot;ArtPris (tabell)&quot;]
+  R ..&gt; T_ArtPris : leser
+  class T_ttArtikkelListe__temp_[&quot;ttArtikkelListe (temp) (tabell)&quot;]
+  R ..&gt; T_ttArtikkelListe__temp_ : skriver</pre></div><h3 id="srv-7-seq">Sekvensdiagram</h3><p>Forenklet sekvens: lesing, skriving og kall i den rekkefølgen som er beskrevet for rutinen. Ikke lest linje for linje.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant B as Bruker
+  participant C as PkSdlBehandling
+  participant R as pksdl_ArtikkelListe.p
+  participant T_PkSdlHode as PkSdlHode
+  participant T_PkSdlMottak as PkSdlMottak
+  participant T_PkSdlLinje as PkSdlLinje
+  participant T_PkSdlPris as PkSdlPris
+  participant T_StrKonv as StrKonv
+  participant T_ArtBas as ArtBas
+  participant T_Hovedkategori as Hovedkategori
+  participant T_Anv_Kod as Anv-Kod
+  participant T_ArtPris as ArtPris
+  participant T_ttArtikkelListe__temp_ as ttArtikkelListe (temp)
+  B-&gt;&gt;C: velger og starter (rapport)
+  C-&gt;&gt;R: processRowsNoMessage
+  R-&gt;&gt;T_PkSdlHode: leser
+  R-&gt;&gt;T_PkSdlMottak: leser
+  R-&gt;&gt;T_PkSdlLinje: leser
+  R-&gt;&gt;T_PkSdlPris: leser
+  R-&gt;&gt;T_StrKonv: leser
+  R-&gt;&gt;T_ArtBas: leser
+  R-&gt;&gt;T_Hovedkategori: leser
+  R-&gt;&gt;T_Anv_Kod: leser
+  R-&gt;&gt;T_ArtPris: leser
+  R-&gt;&gt;T_ttArtikkelListe__temp_: skriver
+  R--&gt;&gt;C: ocReturn
+  C--&gt;&gt;B: resultat</pre></div></div><p><a href="pakkseddel.html">← Tilbake til pakkseddel</a></p></div></section>
+<footer><div class="wrap">PRSDoc · PRSWeb menydokumentasjon</div></footer>
+<script>mermaid.initialize({startOnLoad:true,securityLevel:'loose'});</script>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script><script>
+(function(){
+  var ov = document.createElement('div');
+  ov.id = 'dia-overlay';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML = '<button id="dia-close" type="button">✕ Esc</button><div class="dia-box"></div>';
+  document.body.appendChild(ov);
+  var box = ov.querySelector('.dia-box');
+  function close(){ ov.classList.remove('open'); box.innerHTML = ''; }
+  function open(m){
+    var svg = m.querySelector('svg');
+    if(!svg) return;
+    var c = svg.cloneNode(true);
+    c.removeAttribute('height');
+    c.style.maxWidth = 'none';
+    box.innerHTML = '';
+    box.appendChild(c);
+    ov.classList.add('open');
+    ov.scrollTop = 0;
+    ov.querySelector('#dia-close').focus();
+  }
+  document.querySelectorAll('.mer').forEach(function(m){
+    m.setAttribute('tabindex','0');
+    m.setAttribute('role','button');
+    m.setAttribute('aria-label','Åpne diagram i fullskjerm');
+    m.addEventListener('click', function(){ open(m); });
+    m.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(m); } });
+  });
+  ov.addEventListener('click', function(e){ if(e.target===ov || e.target.id==='dia-close') close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('open')) close(); });
+})();
+</script>
+</body></html>

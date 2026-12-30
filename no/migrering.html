@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering fra PRS til PRSRestCl og PRSWeb</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/migrering.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/migrering.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/migrering.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>Migrering: oversikt</h1>
+<p class="lead">Dette er samlet dokumentasjon av moderniseringen av PRS-programkjeden. Arbeidet gikk først fra den opprinnelige ABL-klienten til PRSRestCl, og deretter videre til webklienten PRSWeb. Velg tema nedenfor for å gå ned i detaljene.</p>
+
+<h2>Velg tema</h2>
+<div class="cards">
+<div class="card"><a href="mig-01.html">1 Utgangspunkt og kartlegging</a><p>Fire startpunkter, funksjonsmatrise og avgrensning av arbeidet.</p></div>
+<div class="card"><a href="mig-02.html">2 Serverrutiner, JukeBox og PASOE</a><p>Hvordan klienten når serveren, og hvem som eier databasearbeidet.</p></div>
+<div class="card"><a href="mig-03.html">3 Fra PRS til PRSRestCl</a><p>Databasearbeid ut av GUI-kjeden, OCX til .NET og 64-bit.</p></div>
+<div class="card"><a href="mig-04.html">4 Fra PRSRestCl til PRSWeb</a><p>Gjenbruk av serveren, ansvar i repoene, meny og grensesnittregler.</p></div>
+<div class="card"><a href="mig-05.html">5 Funksjonsbevaring i moduler</a><p>Statistikk, analyser, pakksedler, artikkelkort og mindre synlige funksjoner.</p></div>
+<div class="card"><a href="mig-06.html">6 Data, ytelse og rapporter</a><p>Riktige kall først, bevis for samme resultat, tegnsett og PDF-rapporter.</p></div>
+<div class="card"><a href="mig-07.html">7 Testing og bevis</a><p>Fire kontroller før en modul regnes som klar, og testens grenser.</p></div>
+<div class="card"><a href="mig-08.html">8 Bygg, Git, utrulling og drift</a><p>Bygg av hele kjeden, lokale driftsfiler, utrulling og feilsøking.</p></div>
+<div class="card"><a href="mig-09.html">9 Status og videre arbeid</a><p>Hvor modulene står, fremgangsmåte for neste program og kildekart.</p></div>
+</div>
+
+<h2>Tre klientgenerasjoner</h2>
+<p>Migreringen omfatter tre generasjoner klient. Den viktigste lærdommen er at forretningsreglene skal flyttes ut av skjermbildene, slik at de kan gjenbrukes på serveren.</p>
+<table>
+<tr><th>Generasjon</th><th>Teknologi</th><th>Kommunikasjon</th><th>Hovedpoeng</th></tr>
+<tr><td>PRS</td><td>Opprinnelig ABL-klient</td><td>GUI, rammeverk og databasekode er ofte blandet</td><td>Eksisterende funksjoner er fasit for overføringen</td></tr>
+<tr><td>PRSRestCl</td><td>ABL / .NET WebClient</td><td>JukeBox-kall til serverrutiner</td><td>Klienten skal kunne kjøre uten database</td></tr>
+<tr><td>PRSWeb</td><td>HTML, JavaScript og CSS</td><td>HTTP / JSON til PASOE</td><td>Samme forretningsregler bak et nytt grensesnitt</td></tr>
+</table>
+
+<h2>Fem prinsipper som går igjen</h2>
+<ol>
+<li><strong>Forretningsregler gjenbrukes på serveren.</strong> Skjermbildet skal ikke være stedet der reglene bor.</li>
+<li><strong>Ingen skjulte databasekall i klientkjeden.</strong> Klienten skal kunne kjøre med <code>NUM-DBS = 0</code>.</li>
+<li><strong>Faste kontrakter.</strong> Nøkler, felter, typer og feilretur avtales på forhånd.</li>
+<li><strong>Funksjonsmatrisen er fasit.</strong> Det som ikke står i matrisen, er ikke kontrollert.</li>
+<li><strong>Test brukerflyten, ikke bare kompileringen.</strong> Et program som kompilerer, er ikke det samme som et program som fungerer.</li>
+</ol>
+
+<h2>Tidslinje fra git-historikken</h2>
+<p>Historikken viser at arbeidet pågikk jevnt fra oktober 2026. PRSRestCl har 42 commits og PRSWeb har 24, alle av TomNokleby.</p>
+<table>
+<tr><th>Dato</th><th>Milepæl</th></tr>
+<tr><td>24.10</td><td>Flytting av serverWeb-katalogen til PRS</td></tr>
+<tr><td>25.10</td><td>Konvertering fra PRSRestCl til PRSWeb startet (PRSWeb <code>d9c5b3b</code>)</td></tr>
+<tr><td>26.11</td><td>Menyoverføring og utrulling til testserver</td></tr>
+<tr><td>27.11</td><td>Tema og skinn, norsk og svensk språk, varemottak</td></tr>
+<tr><td>28.11</td><td>Bongregister og PDF-utskrift</td></tr>
+<tr><td>28.12</td><td>Statistikk, analyser og redigering av meny</td></tr>
+<tr><td>29.12</td><td>Pakkseddelregister</td></tr>
+<tr><td>30.12</td><td>Artikkelkort og artikkelsøk</td></tr>
+</table>
+
+<div class="note"><strong>Avgrensning.</strong> Dokumentasjonen beskriver lokal kode og erfaring. Den er ikke en ny verifikasjon i GANT. Kompilert er ikke det samme som funksjonsprøvd, og lokalt publisert er ikke det samme som utrullet.</div>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

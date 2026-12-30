@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagerliste modell</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6b82;--line:#e4e9f2;--brand:#0b5fff;--bg:#f6f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.bar{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}
+.bar .brand{font-weight:800}
+.lang a{color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:.88em}
+.lang a.active{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+header.pg{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;padding:30px 0 40px}
+header.pg h1{margin:6px 0 6px;font-size:2em}
+header.pg p{margin:0;color:#cbd5e1;max-width:820px}
+.crumbs{font-size:.88em;color:#94a3b8}
+.home{display:inline-block;font-size:.85em;color:#cbd5e1;text-decoration:none;border:1px solid #475569;border-radius:6px;padding:2px 10px;margin-bottom:8px}
+.home:hover{background:#334155}
+.crumbs a{color:#cbd5e1}
+.tag{display:inline-block;font-size:.75em;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff4e5;color:#9a5a00;margin-left:8px;vertical-align:middle}
+.tag.ok{background:#e7f8ef;color:#0a6b3a}
+section{padding:30px 0}
+h2{font-size:1.4em;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 8px;font-size:1.05em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95em}
+th{background:#f1f5fb}
+code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{background:#fff8e1;border-left:4px solid #f0b400;padding:12px 16px;border-radius:10px;color:#5c4400}
+.mer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+.tree ul{list-style:none;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:8px 0}
+footer{color:var(--muted);font-size:.88em;padding:24px 0 40px}
+.lvl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:800px){.lvl{grid-template-columns:1fr}}
+.mer{cursor:zoom-in;position:relative}
+.mer:hover::after{content:"⤢";position:absolute;right:10px;top:6px;font-size:1.1em;color:#64748b;background:#fff;padding:0 7px;border-radius:6px;border:1px solid #e4e9f2}
+#dia-overlay{position:fixed;inset:0;background:rgba(15,27,45,.94);display:none;z-index:999;overflow:auto;padding:56px 24px 24px}
+#dia-overlay.open{display:block}
+#dia-overlay .dia-box{background:#fff;border-radius:12px;padding:20px;min-height:calc(100vh - 100px)}
+#dia-overlay .dia-box svg{width:100%!important;height:auto!important;max-width:none!important}
+#dia-close{position:fixed;top:12px;right:18px;background:#fff;color:#0f1b2d;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;z-index:1000}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body>
+<div class="bar"><div class="wrap"><div class="brand">PRSDoc · PRSWeb</div><nav class="lang" aria-label="Språk"><a href="m-641.html" lang="no" data-lang="no" class="active">Norsk</a><a href="../sv/m-641.html" lang="sv" data-lang="sv">Svenska</a><a href="../en/m-641.html" lang="en" data-lang="en">English</a></nav></div></div>
+<header class="pg"><div class="wrap"><a class="home" href="../../index.html">⌂ Hjem</a><div class="crumbs"><a href="index.html">Menystruktur PRSWeb</a> › Menystruktur PRSWeb › Lagerliste modell</div><h1>Lagerliste modell</h1></div></header>
+<section><div class="wrap"><div class="card" id="sec-toc"><h3>Innholdsfortegnelse</h3><ol><li><a href="#sec-gen">Generelt</a></li><li><a href="#sec-purpose">Formål</a></li><li><a href="#sec-data">Dataview</a></li><li><a href="#sec-cls">Klassediagram</a></li><li><a href="#sec-seq">Sekvensdiagram</a></li><li><a href="#sec-uc">Use cases</a></li><li><a href="#sec-srv">Serverrutiner</a></li><li><a href="#sec-win">Underprogrammer og vinduer</a></li><li><a href="#sec-notes">Merknader</a></li></ol></div><div class="card" id="sec-gen"><h3>Generelt</h3><table><tr><th>Program</th><td><code>LagerListeModell.w</code></td></tr><tr><th>Linjer</th><td>1268</td></tr><tr><th>Status</th><td>Analysert</td></tr></table></div><div class="card" id="sec-purpose"><h3>Formål</h3><p>Modelloversikt med lagerkoder. Brukes til å sette og frigi modell, velge lagerkoder og avslutte kampanje for modell.</p></div><div class="card" id="sec-data"><h3>Dataview</h3><table><tr><th>Tabell</th><th>Bruk</th><th>Formål</th></tr><tr><td>ArtBas</td><td>via serverrutine</td><td>Modellflagg</td></tr><tr><td>SysPara</td><td>leser</td><td>Parametre (lagerkoder)</td></tr></table><div class="mer"><pre class="mermaid">flowchart LR
+  W[&quot;LagerListeModell.w&quot;]
+  T_ArtBas[(&quot;ArtBas&quot;)]
+  T_SysPara[(&quot;SysPara&quot;)]
+  W --&gt;|via serverrutine| T_ArtBas
+  W --&gt;|leser| T_SysPara
+  S_artbas_Lagerkoder_p[&quot;artbas_Lagerkoder.p&quot;]
+  W --&gt;|kaller| S_artbas_Lagerkoder_p
+  S_artbas_setmodell_p[&quot;artbas_setmodell.p&quot;]
+  W --&gt;|kaller| S_artbas_setmodell_p
+  S_artbas_frigimodell_p[&quot;artbas_frigimodell.p&quot;]
+  W --&gt;|kaller| S_artbas_frigimodell_p
+  S_artlag_settLagerkoder_p[&quot;artlag_settLagerkoder.p&quot;]
+  W --&gt;|kaller| S_artlag_settLagerkoder_p
+  S_modell_avsluttKampanje_p[&quot;modell_avsluttKampanje.p&quot;]
+  W --&gt;|kaller| S_modell_avsluttKampanje_p
+  S_artbasmodell_ByggTmp_p[&quot;artbasmodell_ByggTmp.p&quot;]
+  W --&gt;|kaller| S_artbasmodell_ByggTmp_p
+  S_artbasmodell_GetRowIdButikk_p[&quot;artbasmodell_GetRowIdButikk.p&quot;]
+  W --&gt;|kaller| S_artbasmodell_GetRowIdButikk_p</pre></div></div><div class="card" id="sec-cls"><h3>Klassediagram</h3><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class W[&quot;LagerListeModell.w (vindu)&quot;]
+  class T_ArtBas[&quot;ArtBas (tabell)&quot;]
+  W ..&gt; T_ArtBas : via serverrutine
+  class T_SysPara[&quot;SysPara (tabell)&quot;]
+  W ..&gt; T_SysPara : leser
+  class S_artbas_Lagerkoder_p[&quot;artbas_Lagerkoder.p (serverrutine)&quot;]
+  W --&gt; S_artbas_Lagerkoder_p : kaller
+  class S_artbas_setmodell_p[&quot;artbas_setmodell.p (serverrutine)&quot;]
+  W --&gt; S_artbas_setmodell_p : kaller
+  class S_artbas_frigimodell_p[&quot;artbas_frigimodell.p (serverrutine)&quot;]
+  W --&gt; S_artbas_frigimodell_p : kaller
+  class S_artlag_settLagerkoder_p[&quot;artlag_settLagerkoder.p (serverrutine)&quot;]
+  W --&gt; S_artlag_settLagerkoder_p : kaller
+  class S_modell_avsluttKampanje_p[&quot;modell_avsluttKampanje.p (serverrutine)&quot;]
+  W --&gt; S_modell_avsluttKampanje_p : kaller
+  class S_artbasmodell_ByggTmp_p[&quot;artbasmodell_ByggTmp.p (serverrutine)&quot;]
+  W --&gt; S_artbasmodell_ByggTmp_p : kaller
+  class S_artbasmodell_GetRowIdButikk_p[&quot;artbasmodell_GetRowIdButikk.p (serverrutine)&quot;]
+  W --&gt; S_artbasmodell_GetRowIdButikk_p : kaller
+  class C_settLagerkoder_w[&quot;settLagerkoder.w (undervindu)&quot;]
+  W --&gt; C_settLagerkoder_w : åpner
+  class C_JBoxDSelector_w[&quot;JBoxDSelector.w (undervindu)&quot;]
+  W --&gt; C_JBoxDSelector_w : åpner</pre></div></div><div class="card" id="sec-seq"><h3>Sekvensdiagram</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant U as Bruker
+  participant W as LagerListeModell.w
+  participant P_artbas_setmodell_p as artbas_setmodell.p
+  participant P_artlag_settLagerkoder_p as artlag_settLagerkoder.p
+  U-&gt;&gt;W: velger modeller
+  W-&gt;&gt;P_artbas_setmodell_p: processRowsNoMessage - sett modell
+  P_artbas_setmodell_p--&gt;&gt;W: svar
+  W-&gt;&gt;P_artlag_settLagerkoder_p: processRowsNoMessage - lagerkoder
+  W--&gt;&gt;U: oppdatert liste</pre></div></div><div class="card" id="sec-uc"><h3>Use cases</h3><ul><li>Vis modellliste</li><li>Sett modell</li><li>Frigi modell</li><li>Sett lagerkoder</li><li>Avslutt kampanje for modell</li></ul></div><div class="card" id="sec-srv"><h3>Serverrutiner</h3><ul><li>artbas_Lagerkoder.p – Lagerkoder til kombo-listen</li><li>artbas_setmodell.p – Setter modell</li><li>artbas_frigimodell.p – Frigir modell</li><li>artlag_settLagerkoder.p – Setter lagerkoder på valgte rader</li><li>modell_avsluttKampanje.p – Tar modeller av kampanje</li><li>artbasmodell_ByggTmp.p – Bygger modelltabell (kall er kommentert ut i vinduet)</li><li>artbasmodell_GetRowIdButikk.p – Rowid for butikk (kall er kommentert ut i vinduet)</li></ul></div><div class="card" id="sec-win"><h3>Underprogrammer og vinduer</h3><ul><li>settLagerkoder.w – Velg lagerkoder</li><li>JBoxDSelector.w – Utvalgsdialog</li></ul></div><div class="card" id="sec-notes"><h3>Merknader</h3><ul><li>Vinduet leser SysPara ved oppstart (lagerkoder). Modellbyggingen kalles ikke aktivt i denne versjonen, fordi kallene er kommentert ut.</li><li>Kartlagt på prosedyrenivå. Feltene i temp-tabellene er ikke kartlagt.</li></ul></div><p><a href="index.html">← Tilbake til menystrukturen</a></p></div></section>
+<footer><div class="wrap">PRSDoc · PRSWeb menydokumentasjon</div></footer>
+<script>mermaid.initialize({startOnLoad:true,securityLevel:'loose'});</script>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script><script>
+(function(){
+  var ov = document.createElement('div');
+  ov.id = 'dia-overlay';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML = '<button id="dia-close" type="button">✕ Esc</button><div class="dia-box"></div>';
+  document.body.appendChild(ov);
+  var box = ov.querySelector('.dia-box');
+  function close(){ ov.classList.remove('open'); box.innerHTML = ''; }
+  function open(m){
+    var svg = m.querySelector('svg');
+    if(!svg) return;
+    var c = svg.cloneNode(true);
+    c.removeAttribute('height');
+    c.style.maxWidth = 'none';
+    box.innerHTML = '';
+    box.appendChild(c);
+    ov.classList.add('open');
+    ov.scrollTop = 0;
+    ov.querySelector('#dia-close').focus();
+  }
+  document.querySelectorAll('.mer').forEach(function(m){
+    m.setAttribute('tabindex','0');
+    m.setAttribute('role','button');
+    m.setAttribute('aria-label','Åpne diagram i fullskjerm');
+    m.addEventListener('click', function(){ open(m); });
+    m.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(m); } });
+  });
+  ov.addEventListener('click', function(e){ if(e.target===ov || e.target.id==='dia-close') close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('open')) close(); });
+})();
+</script>
+</body></html>

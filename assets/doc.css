@@ -8,6 +8,9 @@ body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:#1d2330;back
 .pages{padding-bottom:10px}
 .pages a{color:#dce6f2;text-decoration:none;margin-right:16px;font-size:.95em}
 .pages a.active{color:#fff;font-weight:700;text-decoration:underline}
+.subbar{background:#2b4d73;padding:4px 0}
+.subbar .pages{padding-bottom:4px}
+.subbar .pages a{font-size:.85em;margin-right:12px}
 main.wrap{background:#fff;margin-top:20px;padding-top:24px;padding-bottom:32px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 h1{font-size:1.9em;margin-top:0;color:#1f3b5c}
 h2{color:#1f3b5c;border-bottom:2px solid #e3e9f1;padding-bottom:4px;margin-top:32px}
@@ -20,6 +23,12 @@ pre{background:#1d2330;color:#e7edf5;padding:12px;border-radius:5px;overflow-x:a
 pre code{background:none;padding:0;color:inherit}
 .lead{font-size:1.08em;color:#33495f}
 .note{background:#fff8e1;border-left:4px solid #f0b400;padding:8px 12px;border-radius:3px}
+.explain{background:#eef6f1;border-left:4px solid #2e8b57;padding:8px 12px;border-radius:3px}
+.explain strong{color:#1f5e3a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid #d7dee8;border-radius:6px;padding:12px 14px;background:#fbfcfe}
+.card a{font-weight:700;color:#1f3b5c;font-size:1.02em}
+.card p{margin:6px 0 0;font-size:.95em;color:#33495f}
 .fields{line-height:1.9}
 footer{color:#6b7787;font-size:.85em;padding-top:12px;padding-bottom:20px}
 .chooser{text-align:center;padding-top:60px}

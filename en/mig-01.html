@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migration 1: Starting points and survey</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/mig-01.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-01.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-01.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a><a href="migrering.html" class="active">Migration</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migration"><a href="mig-01.html" class="active">1 Starting points</a><a href="mig-02.html">2 Server and JukeBox</a><a href="mig-03.html">3 PRS to PRSRestCl</a><a href="mig-04.html">4 PRSRestCl to PRSWeb</a><a href="mig-05.html">5 Modules</a><a href="mig-06.html">6 Data and reports</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Build and rollout</a><a href="mig-09.html">9 Status and next steps</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>1 Starting points and survey</h1>
+<p class="lead">Before anything is changed, the whole program chain must be surveyed. A program can look simple on screen but have many links to menus, other programs, databases and reports.</p>
+
+<h2>OCX to .NET is a separate step in PRS</h2>
+<p>Modernising the existing client laid the groundwork for the onward transfer. The steps were:</p>
+<ol>
+<li><strong>Survey</strong>: find the starting point, the whole call chain and the functions to be preserved.</li>
+<li><strong>PRS: OCX to .NET</strong>: remove OCX dependencies and use .NET components and ABL adapters.</li>
+<li><strong>Move database calls</strong>: let JukeBox server routines own the data and business operations.</li>
+<li><strong>PRSRestCl</strong>: run the complete ABL / .NET client without a direct database connection.</li>
+<li><strong>PRSWeb</strong>: build the web interface and the HTTP/JSON adapter to the server layer.</li>
+<li><strong>Test and rollout</strong>: prove functional equivalence, build the whole chain and try the target environment.</li>
+</ol>
+
+<h2>Four starting points, four amounts of work</h2>
+<p>Not every program starts from the same place. The starting point decides how much work lies before web development.</p>
+<table>
+<tr><th>Starting point</th><th>Can be reused</th><th>Main work before web</th></tr>
+<tr><td>Pure PRSRestCl + JukeBox</td><td>Server routines, contracts and workflow</td><td>Survey API needs and build the web interface</td></tr>
+<tr><td>PRS + JukeBox + direct DB</td><td>JukeBox GUI and parts of the server layer</td><td>Remove all database binding from the GUI chain</td></tr>
+<tr><td>Older ADM2 program</td><td>Business rules and data model</td><td>Untangle SDO, SmartLink and lifecycle bindings</td></tr>
+<tr><td>Without JukeBox and ADM2</td><td>Calculations and documented function</td><td>Establish contracts, server layer and a new client structure</td></tr>
+</table>
+
+<h2>What must be surveyed</h2>
+<ul>
+<li><strong>Entry points:</strong> menu, lookups from other programs, parameter lists, persistent runs and item lists.</li>
+<li><strong>Screen and navigation:</strong> all tabs, toolbar, pop-up menus, shortcuts, search, filters, selections and detail dialogues.</li>
+<li><strong>Data and side effects:</strong> lookups, saving, triggers, stock, orders, prices, status changes, imports and batch routines.</li>
+<li><strong>Dependencies:</strong> includes, super procedures, DLL/.NET, images, report engines, settings and server programs.</li>
+</ul>
+
+<h2>The function matrix</h2>
+<p>Build a function matrix before the first change, and use it through implementation and acceptance.</p>
+<table>
+<tr><th>Area</th><th>What is recorded</th><th>How it is proven</th></tr>
+<tr><td>Action and tab</td><td>Start conditions, fields, buttons and rights</td><td>The same scenario in the original and the new client</td></tr>
+<tr><td>Data contract</td><td>Keys, fields, types, selections and sorting</td><td>Comparison of rows and calculations</td></tr>
+<tr><td>Update</td><td>Locks, validation, triggers and follow-up events</td><td>Checks of both master data and side effects</td></tr>
+<tr><td>Lifecycle</td><td>Start, cancel, reopen, close and log out</td><td>No lost changes and no hanging resources</td></tr>
+</table>
+
+<h2>Preserve the function, separate the layers</h2>
+<table>
+<tr><th>Preserve</th><th>Move or replace</th></tr>
+<tr><td>Rules, calculations and status transitions</td><td>Database code moves to server routines</td></tr>
+<tr><td>Work order and lookup options</td><td>GUI-dependent logic moves to explicit contracts</td></tr>
+<tr><td>Export, printing and batch effects</td><td>OCX and ADM2 bindings are replaced with supported components</td></tr>
+</table>
+
+<div class="explain"><strong>Elaboration.</strong> The survey is not preliminary work that can be skipped. It is what makes it possible to say that a module is finished. Without a list of all entry points and side effects, it is easy to miss a menu, a report or a trigger that uses the old code.</div>
+
+</main>
+<footer class="wrap">Basis: PRS-migrering.pptx (30 Dec 2026), project guides and git history in PRSRestCl, PRSWeb and PRS. Describes local code and experience, not a new GANT verification.</footer>
+</body>
+</html>

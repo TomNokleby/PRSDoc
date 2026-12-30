@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migration 4: From PRSRestCl to PRSWeb</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/mig-04.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-04.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-04.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a><a href="migrering.html" class="active">Migration</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migration"><a href="mig-01.html">1 Starting points</a><a href="mig-02.html">2 Server and JukeBox</a><a href="mig-03.html">3 PRS to PRSRestCl</a><a href="mig-04.html" class="active">4 PRSRestCl to PRSWeb</a><a href="mig-05.html">5 Modules</a><a href="mig-06.html">6 Data and reports</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Build and rollout</a><a href="mig-09.html">9 Status and next steps</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>4 From PRSRestCl to PRSWeb</h1>
+<p class="lead">A pure PRSRestCl module is a better starting point than PRS, but the interface does not automatically become a web interface. The server can be reused, while the presentation must be built again.</p>
+
+<h2>Reuse the server, build the presentation</h2>
+<table>
+<tr><th>Reused</th><th>Built for the web</th></tr>
+<tr><td>Business rules and native ABL engines</td><td>HTTP/JSON adapter and response model</td></tr>
+<tr><td>Data and operation contracts, and test scenarios</td><td>HTML/JS tabs, grid, dialogues and print views</td></tr>
+<tr><td>Menu data structure and access principles</td><td>Browser state, events and clean-up</td></tr>
+</table>
+
+<h2>Organise responsibility in the right projects</h2>
+<p>The customer should receive one coherent product, even if several repositories deliver it.</p>
+<table>
+<tr><th>Project</th><th>Responsibility</th></tr>
+<tr><td>PRS</td><td>Original logic, native server routines and server web with the ABL API, build and deploy.</td></tr>
+<tr><td>PRSRestCl</td><td>ABL / .NET client, <code>winsrc</code> and converted report modules in <code>bosrc</code>.</td></tr>
+<tr><td>PRSWeb</td><td>Web interface in <code>websrc</code>, shared browser components, language, theme and tests.</td></tr>
+<tr><td>JukeBox and shared files</td><td>Transport, GUI framework, menus, shared objects and required assemblies.</td></tr>
+</table>
+
+<h2>Menus and access are part of the transfer</h2>
+<p>A registered menu item is only one link between data and an executable module.</p>
+<ul>
+<li><strong>Menu:</strong> keep root, groups, launch program, launch type and parameters. Check programme mapping in the web, and test both visibility and start-up for the current user.</li>
+<li><strong>Rights:</strong> hidden buttons do not replace server checks. The server checks user, menu and action. User groups and restrictions must come along.</li>
+</ul>
+
+<h2>Grid, tabs and «Selection» must work together</h2>
+<p>Shared browser components give the same behaviour across several modules.</p>
+<ul>
+<li><strong>Lists:</strong> search, column filters, sorting, selection, column choice, export and paging.</li>
+<li><strong>State:</strong> keep key, focus, scroll position, criteria and unsaved changes when navigating.</li>
+<li><strong>Space:</strong> «Selection» hides the criteria section and extends the grid's scroll surface. Avoid fixed height limits.</li>
+<li><strong>Events:</strong> register and remove listeners in a controlled way. Release BLOB URLs and server references when the owner closes.</li>
+</ul>
+
+<h2>Dialogues, language and appearance follow the same rules</h2>
+<ul>
+<li><strong>Dialogue and lookup:</strong> «All stores» is the default in statistics and analyses. Store choices are sorted numerically in both lists. The lookup button sits directly after its field. Cancel keeps the data, and confirm has a clear effect.</li>
+<li><strong>Language and theme:</strong> Norwegian and Swedish for the interface and help texts. Semantic colours, light and dark mode, and a compact view.</li>
+<li><strong>Switching:</strong> changing language or theme must not fetch data or lose changes.</li>
+</ul>
+
+</main>
+<footer class="wrap">Basis: PRS-migrering.pptx (30 Dec 2026), project guides and git history in PRSRestCl, PRSWeb and PRS. Describes local code and experience, not a new GANT verification.</footer>
+</body>
+</html>

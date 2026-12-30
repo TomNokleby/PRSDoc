@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pakkseddel</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6b82;--line:#e4e9f2;--brand:#0b5fff;--bg:#f6f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.bar{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}
+.bar .brand{font-weight:800}
+.lang a{color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:.88em}
+.lang a.active{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+header.pg{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;padding:30px 0 40px}
+header.pg h1{margin:6px 0 6px;font-size:2em}
+header.pg p{margin:0;color:#cbd5e1;max-width:820px}
+.crumbs{font-size:.88em;color:#94a3b8}
+.home{display:inline-block;font-size:.85em;color:#cbd5e1;text-decoration:none;border:1px solid #475569;border-radius:6px;padding:2px 10px;margin-bottom:8px}
+.home:hover{background:#334155}
+.crumbs a{color:#cbd5e1}
+.tag{display:inline-block;font-size:.75em;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff4e5;color:#9a5a00;margin-left:8px;vertical-align:middle}
+.tag.ok{background:#e7f8ef;color:#0a6b3a}
+section{padding:30px 0}
+h2{font-size:1.4em;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 8px;font-size:1.05em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95em}
+th{background:#f1f5fb}
+code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{background:#fff8e1;border-left:4px solid #f0b400;padding:12px 16px;border-radius:10px;color:#5c4400}
+.mer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+.tree ul{list-style:none;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:8px 0}
+footer{color:var(--muted);font-size:.88em;padding:24px 0 40px}
+.lvl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:800px){.lvl{grid-template-columns:1fr}}
+.mer{cursor:zoom-in;position:relative}
+.mer:hover::after{content:"⤢";position:absolute;right:10px;top:6px;font-size:1.1em;color:#64748b;background:#fff;padding:0 7px;border-radius:6px;border:1px solid #e4e9f2}
+#dia-overlay{position:fixed;inset:0;background:rgba(15,27,45,.94);display:none;z-index:999;overflow:auto;padding:56px 24px 24px}
+#dia-overlay.open{display:block}
+#dia-overlay .dia-box{background:#fff;border-radius:12px;padding:20px;min-height:calc(100vh - 100px)}
+#dia-overlay .dia-box svg{width:100%!important;height:auto!important;max-width:none!important}
+#dia-close{position:fixed;top:12px;right:18px;background:#fff;color:#0f1b2d;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;z-index:1000}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body>
+<div class="bar"><div class="wrap"><div class="brand">PRSDoc · PRSWeb</div><nav class="lang" aria-label="Språk"><a href="pakkseddel.html" lang="no" data-lang="no" class="active">Norsk</a><a href="../sv/pakkseddel.html" lang="sv" data-lang="sv">Svenska</a><a href="../en/pakkseddel.html" lang="en" data-lang="en">English</a></nav></div></div>
+<header class="pg"><div class="wrap"><a class="home" href="../../index.html">⌂ Hjem</a><div class="crumbs"><a href="index.html">Menystruktur PRSWeb</a> › Menystruktur PRSWeb › Pakkseddel</div><h1>Pakkseddel</h1></div></header>
+<section><div class="wrap"><div class="card" id="sec-toc"><h3>Innholdsfortegnelse</h3><ol><li><a href="#sec-gen">Generell informasjon</a></li><li><a href="#sec-modes">Menypunkter og modus</a></li><li><a href="#sec-data">Dataview (tabeller observert i serverrutinene)</a></li><li><a href="#sec-er">ER-diagram</a></li><li><a href="#sec-cls">Klassediagram (program og underprogrammer)</a></li><li><a href="#sec-uc">Use case: bruksmåter for pakkseddel</a></li><li><a href="#seq-main">Sekvensdiagram: varemottak via menypunkt 642 (modus 20)</a></li><li><a href="#sec-seqs">Sekvensdiagram per use case</a></li><li><a href="#sec-srv">Serverrutiner (funnet i PRS/server)</a></li></ol></div><div class="card" id="sec-gen"><h3>Generell informasjon</h3><table><tr><th></th><th></th></tr><tr><td>Hovedprogram</td><td>pksdlhode.w (menypunkt 690 og 536; eldre tre: 202)</td></tr><tr><td>Navigasjonsvindu</td><td>PkSdlHode.w, JukeBox-vindu med tre faner: Pakksedler (PkSdlBrw.w), Varer (PkSdlLinje.w), Priser (PkSdlPris.w)</td></tr><tr><td>Behandlingscontainer</td><td>PkSdlBehandling.w, tar parameteren icParam som styrer modus</td></tr><tr><td>Åpne pakksedler</td><td>PkSdlStatus = 10 (fra FIND FIRST PkSdlHode i PkSdlHode.w)</td></tr><tr><td>Fakturakontroll</td><td>Status 20 brukes i modus 30</td></tr></table></div><div class="card" id="sec-modes"><h3>Menypunkter og modus</h3><table><tr><th>Node</th><th>Menu</th><th>Program</th><th>Mode</th><th>Rutine</th></tr><tr><td>642</td><td>Varemottak nettbutiks lager</td><td>PkSdlBehandling.w</td><td>20</td><td>pksdl_VareMottak.p</td></tr><tr><td>643</td><td>Fakturakontroll</td><td>PkSdlBehandling.w</td><td>30</td><td>pkslhode_skrivfaktura.p (skriv faktura)</td></tr><tr><td>644</td><td>Bytte butikknr. på pakkseddel</td><td>PkSdlBehandling.w</td><td>10</td><td>pksdl_ByttButNr.p</td></tr><tr><td>648</td><td>Marker pakkseddel som sendt Outlet</td><td>PkSdlBehandling.w</td><td>40</td><td>pksdl_SendtOutlet.p</td></tr><tr><td>690</td><td>Varemottak via pakkseddel</td><td>pksdlhode.w</td><td>–</td><td>Direkte fra PkSdlHode.w</td></tr></table></div><div class="card" id="sec-data"><h3>Dataview (tabeller observert i serverrutinene)</h3><p>Tabellene under er hentet fra tabellbruk i serverrutinene (søk etter FIND, FOR EACH og CREATE). PkSdlHode er koblet til PkSdlPris via PkSdlId. PkSdlPris er koblet til PkSdlLinje via PkSdlId og ArtikkelNr (bekreftet i kode). En pris kan gjelde flere PkSdlLinje. Koblingen fra rutine til tabell er et søk i filene og ikke lest i detalj. Øvrige relasjoner er ikke verifisert og er ikke tegnet.</p><table><tr><th>Tabell</th><th>Brukes av (rutine)</th><th>Bruk</th></tr><tr><td>PkSdlHode</td><td>PkSdlHode.w, pksdlhode_*.p, pksdl_tildelPalleNr.p</td><td>Pakksedelhode, status, pallenr</td></tr><tr><td>PkSdlLinje</td><td>pksdl_VareMottak.p, pksdl_ByttButNr.p, pksdl_SendtOutlet.p, pksdl_Lagerliste.p, pksdllinje_*.p</td><td>Varelinjer på pakkseddel</td></tr><tr><td>PkSdlPris</td><td>pksdl_Artikkelliste.p, pksdlpris_*.p</td><td>Priser på pakkseddel</td></tr><tr><td>PkSdlMottak</td><td>PkSdlMottakSjekk.p (PRS/prg)</td><td>Mottak av pakkseddel</td></tr><tr><td>ArtPris</td><td>pksdl_Artikkelliste.p, pksdllinje_opprett_pris.p</td><td>Artikkelpriser</td></tr><tr><td>BongHode / BongLinje</td><td>pksdl_salg.p (salg)</td><td>Salgsbong</td></tr><tr><td>FakturaHode</td><td>pksdlhode_skrivfaktura.p</td><td>Faktura</td></tr><tr><td>Strekkode / StrKonv</td><td>pksdllinje_gyldig_kode.p, pksdl_barcode_action.p</td><td>Strekkoder og konvertering</td></tr><tr><td>ButikkForsalj</td><td>pksdllinje_butikkliste.p</td><td>Butikk og forsalg</td></tr></table><p><em>Tabellene er hentet fra kildekoden. Koblingene fra rutine til tabell er søk i filene og må leses i detalj før de regnes som endelige. Feltlisten per tabell er ikke tatt med ennå.</em></p></div><div class="card" id="sec-er"><h3>ER-diagram</h3><div class="mer"><pre class="mermaid">erDiagram
+  PkSdlHode ||--o{ PkSdlPris : &quot;PkSdlId (bekreftet)&quot;
+  PkSdlHode ||--o{ PkSdlLinje : &quot;PkSdlId (bekreftet)&quot;
+  PkSdlPris ||--o{ PkSdlLinje : &quot;PkSdlId + ArtikkelNr (bekreftet)&quot;
+  PkSdlHode {
+    decimal PkSdlId
+    int PkSdlStatus
+    string PalleNr
+  }
+  PkSdlLinje {
+    decimal PkSdlId
+    int ArtikkelNr
+  }
+  PkSdlPris {
+    decimal PkSdlId
+    decimal ArtikkelNr
+    decimal Pris
+    decimal NyPris
+  }
+  PkSdlMottak
+  ArtPris
+  BongLinje
+  FakturaHode
+  Strekkode</pre></div></div><div class="card" id="sec-cls"><h3>Klassediagram (program og underprogrammer)</h3><p>Viser hvilke vinduer, containere og rutiner pakkseddel-prosessen bruker. Pilene viser kall (RUN, INCLUDE, Instance:Find, processRowsNoMessage).</p><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class PkSdlHode_w { &lt;&lt;window&gt;&gt; JukeBox navigation }
+  class PkSdlBrw_w { &lt;&lt;window&gt;&gt; Pakksedler }
+  class PkSdlLinje_w { &lt;&lt;window&gt;&gt; Varer }
+  class PkSdlPris_w { &lt;&lt;window&gt;&gt; Priser }
+  class PkSdlBehandling { &lt;&lt;container&gt;&gt; icParam = mode }
+  class PkSdlPrisView_w
+  class PkSdlSmallView_w
+  class d_pksdlparameter_w
+  class showPkSdlInfo_w
+  class pksdl_sum_projection_p
+  class PrsPackingPrint_p
+  class skrivpakkseddel_p
+  class w_TmpEtikett_w
+  class pksdl_server_routines { &lt;&lt;server .p&gt;&gt; }
+  PkSdlHode_w --&gt; PkSdlBrw_w : tab
+  PkSdlHode_w --&gt; PkSdlLinje_w : tab
+  PkSdlHode_w --&gt; PkSdlPris_w : tab
+  PkSdlHode_w ..&gt; PkSdlBehandling : modus 690 direkte
+  PkSdlBehandling ..&gt; pksdl_server_routines : processRowsNoMessage
+  PkSdlHode_w ..&gt; PrsPackingPrint_p : RUN
+  PkSdlHode_w ..&gt; skrivpakkseddel_p : RUN
+  PkSdlHode_w ..&gt; w_TmpEtikett_w : RUN
+  PkSdlPris_w ..&gt; PkSdlPrisView_w : viser
+  PkSdlBehandling ..&gt; showPkSdlInfo_w : viser
+  PkSdlBehandling ..&gt; d_pksdlparameter_w : parametre
+  PkSdlHode_w ..&gt; pksdl_sum_projection_p : RUN</pre></div></div><div class="card" id="sec-uc"><h3>Use case: bruksmåter for pakkseddel</h3><p>Aktører er butikk- og lagerpersonell og økonomi. Hver bruksmåte tilsvarer et menypunkt eller en knapp i PkSdlBehandling.w.</p><div class="mer"><pre class="mermaid">flowchart LR
+  L[Lager] --&gt; UC1((Varemottak))
+  L --&gt; UC2((Bytte butikknr.))
+  L --&gt; UC3((Marker sendt Outlet))
+  L --&gt; UC4((Tildel pallenr))
+  L --&gt; UC5((Skriv pakkseddel))
+  O[Økonomi] --&gt; UC6((Fakturakontroll))
+  O --&gt; UC7((Skriv faktura))
+  L --&gt; UC8((Lagerliste))</pre></div><ul><li>Varemottak av pakkseddel <em>(Lager, mottak)</em></li><li>Varemottak nettbutiks lager <em>(Lager, nett)</em></li><li>Bytte butikknr. på pakkseddel <em>(Lager)</em></li><li>Fakturakontroll og skriv faktura <em>(Økonomi)</em></li><li>Marker som sendt Outlet <em>(Lager, Outlet)</em></li><li>Tildel pallenr og skriv pakkseddel <em>(Lager)</em></li><li>Lagerliste og artikkelliste <em>(Lager, ledelse)</em></li></ul><h4 style="margin-top:18px">Innholdsfortegnelse</h4><ol><li><a href="#seq-main">Sekvensdiagram: varemottak via menypunkt 642 (modus 20)</a></li><li><a href="#uc-0">Varemottak av pakkseddel</a></li><li><a href="#uc-1">Varemottak nettbutiks lager</a></li><li><a href="#uc-2">Bytte butikknr. på pakkseddel</a></li><li><a href="#uc-3">Fakturakontroll og skriv faktura</a></li><li><a href="#uc-4">Marker som sendt Outlet</a></li><li><a href="#uc-5">Tildel pallenr og skriv pakkseddel</a></li><li><a href="#uc-6">Lagerliste og artikkelliste</a></li></ol></div><div class="card" id="seq-main"><h3>Sekvensdiagram: varemottak via menypunkt 642 (modus 20)</h3><p>Samme mønster gjelder for modus 10, 30 og 40. Kun rutinenavnet endres.</p><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant M as Meny 642
+  participant H as PkSdlHode.w
+  participant B as PkSdlBehandling.w
+  participant S as pksdl_VareMottak.p
+  participant DB as PkSdlHode og PkSdlLinje
+  U-&gt;&gt;M: velger varemottak
+  M-&gt;&gt;B: start med icParam = 20
+  B-&gt;&gt;B: bygger verktøylinje og filter
+  U-&gt;&gt;B: klikker Varemottak
+  B-&gt;&gt;S: processRowsNoMessage
+  S-&gt;&gt;DB: FOR EACH PkSdlLinje og oppdaterer
+  S--&gt;&gt;B: ocReturn, obOK
+  B--&gt;&gt;U: viser resultat</pre></div></div><div class="card"><h3>Serverrutiner</h3><p><a href="serverrutiner.html">Serverrutinene som brukes (parametere, tabeller, retur)</a></p></div><div class="card" id="sec-seqs"><h3>Sekvensdiagram per use case</h3><p>Ett diagram per bruksmåte. Rutinene og tabellene er hentet fra kildekoden. Varemottak via meny 690 er antatt og verifiseres.</p></div><div class="card" id="uc-0"><h3>Varemottak av pakkseddel</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant H as PkSdlHode.w
+  participant S as pksdl_VareMottak.p
+  participant DB as PkSdlHode og PkSdlLinje
+  U-&gt;&gt;H: åpner meny 690 (antatt, verifiseres)
+  U-&gt;&gt;H: velger pakkseddel og klikker varemottak
+  H-&gt;&gt;S: processRowsNoMessage
+  S-&gt;&gt;DB: oppdaterer linjer og status
+  S--&gt;&gt;H: ocReturn, obOK
+  H--&gt;&gt;U: viser resultat</pre></div></div><div class="card" id="uc-1"><h3>Varemottak nettbutiks lager</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant B as PkSdlBehandling.w
+  participant S as pksdl_VareMottak.p
+  participant DB as PkSdlHode og PkSdlLinje
+  U-&gt;&gt;B: velger meny 642 (icParam = 20)
+  B-&gt;&gt;B: bygger verktøylinje for varemottak
+  U-&gt;&gt;B: klikker Varemottak
+  B-&gt;&gt;S: processRowsNoMessage
+  S-&gt;&gt;DB: oppdaterer lager for hver linje
+  S--&gt;&gt;B: ocReturn, obOK
+  B--&gt;&gt;U: viser resultat</pre></div></div><div class="card" id="uc-2"><h3>Bytte butikknr. på pakkseddel</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant B as PkSdlBehandling.w
+  participant S as pksdl_ByttButNr.p
+  participant DB as PkSdlHode og PkSdlLinje
+  U-&gt;&gt;B: velger meny 644 (icParam = 10)
+  B-&gt;&gt;B: bygger verktøylinje og butikkfilter
+  U-&gt;&gt;B: velger nytt butikknr. og klikker Bytt
+  B-&gt;&gt;S: processRowsNoMessage
+  S-&gt;&gt;DB: setter nytt butikknr. på pakkseddel
+  S--&gt;&gt;B: ocReturn, obOK
+  B--&gt;&gt;U: viser resultat</pre></div></div><div class="card" id="uc-3"><h3>Fakturakontroll og skriv faktura</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant B as PkSdlBehandling.w
+  participant F as pksdlhode_skrivfaktura.p
+  participant DB as PkSdlHode og FakturaHode
+  U-&gt;&gt;B: velger meny 643 (icParam = 30)
+  B-&gt;&gt;B: bygger verktøylinje med Skriv faktura
+  U-&gt;&gt;B: klikker Skriv faktura
+  B-&gt;&gt;F: processRowsNoMessage
+  F-&gt;&gt;DB: oppretter faktura og setter status 20
+  F--&gt;&gt;B: ocReturn, obOK
+  B--&gt;&gt;U: viser fakturaen</pre></div></div><div class="card" id="uc-4"><h3>Marker som sendt Outlet</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant B as PkSdlBehandling.w
+  participant S as pksdl_SendtOutlet.p
+  participant DB as PkSdlHode
+  participant M as SendEMail
+  U-&gt;&gt;B: velger meny 648 (icParam = 40)
+  B-&gt;&gt;B: bygger verktøylinje med Marker sendt Outlet
+  U-&gt;&gt;B: klikker Marker sendt Outlet
+  B-&gt;&gt;S: processRowsNoMessage
+  S-&gt;&gt;DB: markerer pakkseddel som sendt
+  S-&gt;&gt;M: kaller SendEMail (klasse i rutinen)
+  S--&gt;&gt;B: ocReturn, obOK
+  B--&gt;&gt;U: viser resultat</pre></div></div><div class="card" id="uc-5"><h3>Tildel pallenr og skriv pakkseddel</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant B as PkSdlBehandling.w
+  participant T as pksdl_tildelPalleNr.p
+  participant P as pksdlhode_skrivpakkseddel.p
+  participant DB as PkSdlHode
+  U-&gt;&gt;B: klikker Tildel pallenr
+  B-&gt;&gt;T: processRowsNoMessage
+  T-&gt;&gt;DB: setter neste pallenr (syspara 22/5/4)
+  T--&gt;&gt;B: ocReturn, obOK
+  U-&gt;&gt;B: klikker Skriv pakkseddel
+  B-&gt;&gt;P: processRowsNoMessage
+  P--&gt;&gt;B: utskrift
+  B--&gt;&gt;U: viser resultat</pre></div></div><div class="card" id="uc-6"><h3>Lagerliste og artikkelliste</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  autonumber
+  actor U as Bruker
+  participant B as PkSdlBehandling.w
+  participant L as pksdl_Lagerliste.p
+  participant A as pksdl_ArtikkelListe.p
+  participant DB as PkSdlLinje og ArtPris
+  U-&gt;&gt;B: klikker Lagerliste pakkseddel
+  B-&gt;&gt;L: processRowsNoMessage
+  L-&gt;&gt;DB: leser linjer og lager
+  L--&gt;&gt;B: ttLagerListe
+  B--&gt;&gt;U: viser lagerlisten
+  U-&gt;&gt;B: klikker Artikkelliste
+  B-&gt;&gt;A: processRowsNoMessage
+  A-&gt;&gt;DB: leser linjer og priser
+  A--&gt;&gt;B: artikkellisten
+  B--&gt;&gt;U: viser listen</pre></div></div><div class="card" id="sec-srv"><h3>Serverrutiner (funnet i PRS/server)</h3><p>Rutinene er funnet, men ikke lest i detalj. Tabelloversikten over er hentet fra disse filene.</p><p><code>pksdl_VareMottak.p</code> <code>pksdl_ByttButNr.p</code> <code>pksdl_SendtOutlet.p</code> <code>pksdl_Lagerliste.p</code> <code>pksdl_Artikkelliste.p</code> <code>pksdl_tildelPalleNr.p</code> <code>pksdlhode_skrivpakkseddel.p</code> <code>pksdlhode_skrivfaktura.p</code> <code>pksdl_salg.p</code> <code>pksdlhode_post_update.p</code> <code>pksdlhode_delete.p</code> </p></div></div></section>
+<footer><div class="wrap">PRSDoc · PRSWeb menydokumentasjon</div></footer>
+<script>mermaid.initialize({startOnLoad:true,securityLevel:'loose'});</script>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script><script>
+(function(){
+  var ov = document.createElement('div');
+  ov.id = 'dia-overlay';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML = '<button id="dia-close" type="button">✕ Esc</button><div class="dia-box"></div>';
+  document.body.appendChild(ov);
+  var box = ov.querySelector('.dia-box');
+  function close(){ ov.classList.remove('open'); box.innerHTML = ''; }
+  function open(m){
+    var svg = m.querySelector('svg');
+    if(!svg) return;
+    var c = svg.cloneNode(true);
+    c.removeAttribute('height');
+    c.style.maxWidth = 'none';
+    box.innerHTML = '';
+    box.appendChild(c);
+    ov.classList.add('open');
+    ov.scrollTop = 0;
+    ov.querySelector('#dia-close').focus();
+  }
+  document.querySelectorAll('.mer').forEach(function(m){
+    m.setAttribute('tabindex','0');
+    m.setAttribute('role','button');
+    m.setAttribute('aria-label','Åpne diagram i fullskjerm');
+    m.addEventListener('click', function(){ open(m); });
+    m.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(m); } });
+  });
+  ov.addEventListener('click', function(e){ if(e.target===ov || e.target.id==='dia-close') close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('open')) close(); });
+})();
+</script>
+</body></html>

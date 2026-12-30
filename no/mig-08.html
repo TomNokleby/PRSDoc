@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 8: Bygg, Git, utrulling og drift</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-08.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-08.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-08.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgangspunkt</a><a href="mig-02.html">2 Server og JukeBox</a><a href="mig-03.html">3 PRS til PRSRestCl</a><a href="mig-04.html">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html" class="active">8 Bygg og utrulling</a><a href="mig-09.html">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>8 Bygg, Git, utrulling og drift</h1>
+<p class="lead">Kompilerte filer og avhengigheter må passe til runtime på målserveren. Utrulling er derfor mer enn å kjøre <code>git pull</code>.</p>
+
+<h2>Bygg hele kjeden med riktig miljø</h2>
+<ul>
+<li><strong>ABL-bygg:</strong> bruk PRS-kompileringsagenten med ordinær <code>Pf/Prs.pf</code> og nødvendige databaser.</li>
+<li><strong>Temp-db:</strong> følg agentens oppsett, med temp-db på <code>-1</code> og frakobling etter kompilering.</li>
+<li><strong>Web og manifest:</strong> bygg PRSWeb og serverweb. Ta med adaptere, native innganger, JS/CSS og ressursfiler.</li>
+<li><strong>Kontroll:</strong> kontroller <code>.r</code>-filer, databasebindinger, assembly-versjoner, rapportavhengigheter og relevante logger.</li>
+</ul>
+
+<h2>Flere repositoryer leverer én løsning</h2>
+<p>Utrullingsrutinen omfatter sju repositoryer. Riktig branch og upstream må være satt for hvert av dem.</p>
+<table>
+<tr><th>Repository</th><th>Leverer</th><th>Hvorfor pull alene kan være utilstrekkelig</th></tr>
+<tr><td>PRS</td><td>Serverlogikk, serverweb og klassisk klient</td><td>ABL må bygges, kopieres og aktiveres</td></tr>
+<tr><td>PRSRestCl + PRSRest</td><td>WebClient og tilhørende tjenestekode</td><td>Riktig <code>.r</code>-kjede og runtime-avhengigheter</td></tr>
+<tr><td>JukeBox + assemblies + QlikStg</td><td>Felles rammeverk, komponenter og integrasjoner</td><td>En delt endring kan ligge i et annet repo</td></tr>
+<tr><td>PRSWeb</td><td>Nettleserkode og tester</td><td>Bygg, publisering og nettlesercache må kontrolleres</td></tr>
+</table>
+
+<h2>INI-, PF-, cmd- og db-filer er lokale driftsdata</h2>
+<ul>
+<li><strong>Git-regelen:</strong> <code>*.ini</code> og <code>*.pf</code> samt katalogene <code>cmd/</code> og <code>db/</code> skal ikke spores.</li>
+<li><strong>Begrensning:</strong> <code>.gitignore</code> hindrer ny innlegging, men beskytter ikke en fil som allerede er sporet. Fjerning fra indeksen lar filen bli liggende lokalt der det gjøres.</li>
+<li><strong>Serveroppdatering:</strong> ta backup før første pull som fjerner tidligere sporede filer. Oppdater repositoryene, og gjenopprett lokale filer og kataloger. Bekreft innholdet før tjenester eller klienter startes.</li>
+</ul>
+
+<h2>Utrulling er mer enn git pull</h2>
+<p>Kjør stegvis, og kontroller resultatet før neste steg.</p>
+<ol>
+<li><strong>Sikre og oppdatere:</strong> ta backup av lokale driftsfiler. Kontroller remotes, branch og upstream, og bruk en kontrollert <code>ff-only</code>-pull.</li>
+<li><strong>Bygge og publisere:</strong> kjør prosjektets bygg og deploy med riktige stier. Manifestet må dekke både web og ABL.</li>
+<li><strong>Aktivere:</strong> oppdater WEB-rutene med Activate eller Deploy etter oppsettet. Avklar om lastet ABL-kode krever ny sesjon eller agent.</li>
+<li><strong>Verifisere:</strong> test endepunktet og den innloggede modulen. Sammenlign hash på bygd og kjørende fil, og kontroller serverloggene.</li>
+</ol>
+
+<h2>Feilsøk riktig lag før du endrer noe</h2>
+<p>At PASOE står som «Running», beviser ikke at hele klientkjeden fungerer.</p>
+<table>
+<tr><th>Symptom</th><th>Kontroller først</th><th>Neste kontroll</th></tr>
+<tr><td>HTTP 403</td><td>URL, WEB/APSV-adapter og tilgangsoppsett</td><td>Handler, serverlogg og aktuell bruker</td></tr>
+<tr><td>Innlogging vises igjen, eller 401</td><td>Token, sesjon og <code>USER_INACTIVE</code> i loggen</td><td>Aktiv bruker og sesjonsvalidering</td></tr>
+<tr><td>«Databaseidentitet mangler»</td><td>Godkjent bruker og serverens databaseidentitet</td><td>Riktig tjenestekode og kjørende agentsesjon</td></tr>
+<tr><td>Gammelt eller skjult menyvalg</td><td>Menydata, programnavn og kildeversjon</td><td>JukeBox/<code>.r</code>, deploy, PROPATH og cache</td></tr>
+</table>
+
+<h2>Dokumenter målmiljøet og en returplan</h2>
+<p>Lokale maskiner, test og produksjon må behandles som ulike kjøringer.</p>
+<ul>
+<li><strong>Miljøkontroll:</strong> OpenEdge og WebClient (bitness og versjon), assemblies, PROPATH, parameterfiler og tilkoblede databaser.</li>
+<li><strong>Port og identitet:</strong> port, webapp, transporter og brukeridentitet.</li>
+<li><strong>Etter utrulling:</strong> kjør korte røykprøver på avtalte moduler. Ta vare på versjon, logger og godkjenningsresultat. Ha forrige bygg og lokale innstillinger klare for tilbakeføring.</li>
+</ul>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

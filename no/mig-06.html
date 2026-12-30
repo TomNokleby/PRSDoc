@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 6: Data, ytelse og rapporter</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-06.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-06.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-06.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgangspunkt</a><a href="mig-02.html">2 Server og JukeBox</a><a href="mig-03.html">3 PRS til PRSRestCl</a><a href="mig-04.html">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html" class="active">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Bygg og utrulling</a><a href="mig-09.html">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>6 Data, ytelse og rapporter</h1>
+<p class="lead">En raskere løsning er bare nyttig hvis den gir samme resultat. Ytelse, data og rapporter må derfor måles og kontrolleres sammen.</p>
+
+<h2>Raskere skjermbilder starter med riktige kall</h2>
+<p>Mål både databasearbeid, transport, konvertering og tegning før du optimaliserer.</p>
+<ul>
+<li><strong>Første oppslag:</strong> send butikk- og datokriterier før henting. Unngå å laste hele tabellen og filtrere lokalt.</li>
+<li><strong>Underfaner:</strong> hent tunge barnedata ved første bruk. Ugyldiggjør cachen når hovedposten eller kriteriene endres.</li>
+<li><strong>Serverarbeid:</strong> velg indeks og sortering bevisst. Samle gjentatte oppslag og bruk cache med tydelig levetid.</li>
+<li><strong>Visning:</strong> oppdater data og layout samlet. Unngå blinkende rapportvinduer og gjentatt tegning mens data fylles.</li>
+</ul>
+
+<h2>Optimalisering må bevise samme resultat</h2>
+<p>En raskere variant som tolker utvalget annerledes, er en funksjonsfeil. Sammenlign alltid:</p>
+<ul>
+<li>antall og identitet på rader,</li>
+<li>beløp, summer, perioder og butikkavgrensning,</li>
+<li>mønsterutvalg, ekskluderinger og grupperingsrekkefølge.</li>
+</ul>
+<p><strong>Konkrete erfaringer:</strong></p>
+<ul>
+<li>Eksakte butikklister kan få en spesialisert hurtigvei.</li>
+<li>CAN-DO-mønstre må fortsatt beholde sin betydning.</li>
+<li>SUM-raden skal ligge nederst, også etter kolonnesortering.</li>
+</ul>
+
+<h2>Tegnsett må håndteres ved grensen</h2>
+<table>
+<tr><th>Område</th><th>Regel</th></tr>
+<tr><td>ABL og kilder</td><td>Bevar riktig koding på eldre ISO8859-1-kilder. Kontroller sesjonens <code>CPINTERNAL</code> og <code>CPSTREAM</code>. Kompiler med riktig kildekoding og avhengigheter.</td></tr>
+<tr><td>JSON, web og PDF</td><td>UTF-8 skal være eksplisitt ved serialisering. Unngå dobbel konvertering av æ, ø og å. Test både faste overskrifter og ekte data gjennom hele kjeden.</td></tr>
+</table>
+
+<h2>Rapporten går fra server til nettleser som PDF</h2>
+<p>Serveren skal ikke åpne interaktive vinduer for å lage et dokument.</p>
+<ol>
+<li><strong>Utvalg:</strong> bruk valgt post, eller et snapshot av den faktisk innlastede rapporten.</li>
+<li><strong>ABL på server:</strong> kjør rapportmotoren uten GUI, med entydige midlertidige navn.</li>
+<li><strong>Dokument:</strong> returner PDF eller BLOB med kontrollert innhold og eierskap.</li>
+<li><strong>Webvisning:</strong> vis, last ned eller skriv ut fra nettleseren.</li>
+<li><strong>Opprydding:</strong> frigi midlertidige filer, referanser og BLOB-URL-er.</li>
+<li><strong>Kontroll:</strong> bekreft tegn, overskrifter, summer og sideskift.</li>
+</ol>
+
+<h2>A4-rapportering er egen layoutlogikk</h2>
+<p>En grid som ser riktig ut på skjermen, gir ikke automatisk en god utskrift.</p>
+<ul>
+<li><strong>Bredde og plassering:</strong> mål tekst og kolonner i fysiske enheter. Plasser overskrifter over riktige verdier. Velg stående eller liggende format, og gjenta nøkkelfelt ved bred oppdeling.</li>
+<li><strong>Høyde og sider:</strong> beregn radhøyde, marger og sideskift. Gjenta tabelloverskrifter på nye sider.</li>
+<li><strong>Test:</strong> siste side, lange beskrivelser og SUM-rader.</li>
+</ul>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

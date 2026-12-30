@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign</title>
+<style>
+:root{--ink:#0f1b2d;--muted:#5b6b82;--line:#e4e9f2;--brand:#0b5fff;--bg:#f6f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.bar{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px;padding-bottom:14px}
+.bar .brand{font-weight:800}
+.lang a{color:#cbd5e1;border:1px solid #334155;border-radius:999px;padding:4px 12px;margin-left:6px;font-size:.88em}
+.lang a.active{background:#fff;color:var(--ink);border-color:#fff;font-weight:700}
+header.pg{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;padding:30px 0 40px}
+header.pg h1{margin:6px 0 6px;font-size:2em}
+header.pg p{margin:0;color:#cbd5e1;max-width:820px}
+.crumbs{font-size:.88em;color:#94a3b8}
+.home{display:inline-block;font-size:.85em;color:#cbd5e1;text-decoration:none;border:1px solid #475569;border-radius:6px;padding:2px 10px;margin-bottom:8px}
+.home:hover{background:#334155}
+.crumbs a{color:#cbd5e1}
+.tag{display:inline-block;font-size:.75em;font-weight:700;padding:3px 10px;border-radius:999px;background:#fff4e5;color:#9a5a00;margin-left:8px;vertical-align:middle}
+.tag.ok{background:#e7f8ef;color:#0a6b3a}
+section{padding:30px 0}
+h2{font-size:1.4em;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h3{margin:0 0 8px;font-size:1.05em}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95em}
+th{background:#f1f5fb}
+code{background:#eef2f8;padding:1px 6px;border-radius:6px;font-size:.9em}
+.note{background:#fff8e1;border-left:4px solid #f0b400;padding:12px 16px;border-radius:10px;color:#5c4400}
+.mer{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto}
+.tree ul{list-style:none;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:8px 0}
+footer{color:var(--muted);font-size:.88em;padding:24px 0 40px}
+.lvl{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:800px){.lvl{grid-template-columns:1fr}}
+.mer{cursor:zoom-in;position:relative}
+.mer:hover::after{content:"⤢";position:absolute;right:10px;top:6px;font-size:1.1em;color:#64748b;background:#fff;padding:0 7px;border-radius:6px;border:1px solid #e4e9f2}
+#dia-overlay{position:fixed;inset:0;background:rgba(15,27,45,.94);display:none;z-index:999;overflow:auto;padding:56px 24px 24px}
+#dia-overlay.open{display:block}
+#dia-overlay .dia-box{background:#fff;border-radius:12px;padding:20px;min-height:calc(100vh - 100px)}
+#dia-overlay .dia-box svg{width:100%!important;height:auto!important;max-width:none!important}
+#dia-close{position:fixed;top:12px;right:18px;background:#fff;color:#0f1b2d;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;z-index:1000}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head><body>
+<div class="bar"><div class="wrap"><div class="brand">PRSDoc · PRSWeb</div><nav class="lang" aria-label="Language"><a href="../no/m-653.html" lang="no" data-lang="no">Norsk</a><a href="../sv/m-653.html" lang="sv" data-lang="sv">Svenska</a><a href="m-653.html" lang="en" data-lang="en" class="active">English</a></nav></div></div>
+<header class="pg"><div class="wrap"><a class="home" href="../../index.html">⌂ Home</a><div class="crumbs"><a href="index.html">PRSWeb menu structure</a> › PRSWeb menu structure › Campaign</div><h1>Campaign</h1></div></header>
+<section><div class="wrap"><div class="card" id="sec-toc"><h3>Table of contents</h3><ol><li><a href="#sec-children">Menu items under</a></li><li><a href="#k-sec-gen">General</a></li><li><a href="#k-sec-purpose">Purpose</a></li><li><a href="#k-sec-data">Dataview</a></li><li><a href="#k-sec-cls">Class diagram</a></li><li><a href="#k-sec-seq">Sequence diagram</a></li><li><a href="#k-sec-uc">Use cases</a></li><li><a href="#k-sec-srv">Server routines</a></li><li><a href="#k-sec-win">Sub-programs and windows</a></li><li><a href="#k-sec-notes">Notes</a></li></ol></div><div class="card" id="sec-children"><h3>Menu items under</h3><p>Below is the analysis of kampanjeregister.w, the main program under Campaign.</p><table><tr><th>Menu item</th><th>Program</th><th>Status</th></tr><tr><td>Campaign register (654)</td><td><code>kampanjeregister.w</code></td><td>Analysed</td></tr><tr><td>Sold% stock (655)</td><td><code>SalgLager.w</code></td><td>Not analysed yet</td></tr><tr><td>Sold% active campaign (656)</td><td><code>KampanjeSalg.w</code></td><td>Not analysed yet</td></tr></table></div><div class="card" id="k-sec-gen"><h3>General</h3><table><tr><th>Program</th><td><code>kampanjeregister.w</code></td></tr><tr><th>Lines</th><td>3016</td></tr><tr><th>Status</th><td>Analysed</td></tr></table></div><div class="card" id="k-sec-purpose"><h3>Purpose</h3><p>Campaign register: creates, copies, activates and cancels campaigns, with import, price profiles and sales.</p></div><div class="card" id="k-sec-data"><h3>Dataview</h3><table><tr><th>Table</th><th>Use</th><th>Purpose</th></tr><tr><td>Kampanjehode</td><td>updates</td><td>Campaign header, updated on save</td></tr><tr><td>KampanjeLinje</td><td>via server routine</td><td>Campaign lines on copy and import</td></tr><tr><td>ArtPris</td><td>via server routine</td><td>Prices on activation, check and cancel</td></tr><tr><td>ArtBas</td><td>via server routine</td><td>Articles on import and activation</td></tr><tr><td>Prisko</td><td>via server routine</td><td>Prisko on cancel</td></tr><tr><td>PrisProfil</td><td>reads</td><td>Price profiles in combo list and tagging</td></tr><tr><td>SysPara</td><td>reads</td><td>Parameters</td></tr><tr><td>Butiker</td><td>reads</td><td>Stores</td></tr></table><div class="mer"><pre class="mermaid">flowchart LR
+  W[&quot;kampanjeregister.w&quot;]
+  T_Kampanjehode[(&quot;Kampanjehode&quot;)]
+  T_KampanjeLinje[(&quot;KampanjeLinje&quot;)]
+  T_ArtPris[(&quot;ArtPris&quot;)]
+  T_ArtBas[(&quot;ArtBas&quot;)]
+  T_Prisko[(&quot;Prisko&quot;)]
+  T_PrisProfil[(&quot;PrisProfil&quot;)]
+  T_SysPara[(&quot;SysPara&quot;)]
+  T_Butiker[(&quot;Butiker&quot;)]
+  W --&gt;|updates| T_Kampanjehode
+  W --&gt;|via server routine| T_KampanjeLinje
+  W --&gt;|via server routine| T_ArtPris
+  W --&gt;|via server routine| T_ArtBas
+  W --&gt;|via server routine| T_Prisko
+  W --&gt;|reads| T_PrisProfil
+  W --&gt;|reads| T_SysPara
+  W --&gt;|reads| T_Butiker
+  S_kampanje_kontroll_p[&quot;kampanje_kontroll.p&quot;]
+  W --&gt;|calls| S_kampanje_kontroll_p
+  S_kampanjehode_aktiver_p[&quot;kampanjehode_aktiver.p&quot;]
+  W --&gt;|calls| S_kampanjehode_aktiver_p
+  S_kampanjehode_tagprofil_p[&quot;kampanjehode_tagprofil.p&quot;]
+  W --&gt;|calls| S_kampanjehode_tagprofil_p
+  S_kampanjehode_rowidliste_p[&quot;kampanjehode_rowidliste.p&quot;]
+  W --&gt;|calls| S_kampanjehode_rowidliste_p
+  S_kampanje_leggtilikkeaktive_p[&quot;kampanje_leggtilikkeaktive.p&quot;]
+  W --&gt;|calls| S_kampanje_leggtilikkeaktive_p
+  S_Kampanjehode_kopier_p[&quot;Kampanjehode_kopier.p&quot;]
+  W --&gt;|calls| S_Kampanjehode_kopier_p
+  S_kampanje_opprettny_p[&quot;kampanje_opprettny.p&quot;]
+  W --&gt;|calls| S_kampanje_opprettny_p
+  S_kampanje_import_p[&quot;kampanje_import.p&quot;]
+  W --&gt;|calls| S_kampanje_import_p
+  S_kampanje_byttprofilNr_p[&quot;kampanje_byttprofilNr.p&quot;]
+  W --&gt;|calls| S_kampanje_byttprofilNr_p
+  S_kampanje_antallpatilbud_p[&quot;kampanje_antallpatilbud.p&quot;]
+  W --&gt;|calls| S_kampanje_antallpatilbud_p
+  S_kampanjeartiklertilkasse_p[&quot;kampanjeartiklertilkasse.p&quot;]
+  W --&gt;|calls| S_kampanjeartiklertilkasse_p
+  S_prisprofil_liste_p[&quot;prisprofil_liste.p&quot;]
+  W --&gt;|calls| S_prisprofil_liste_p
+  S_avbryt_Kampanje_p[&quot;avbryt_Kampanje.p&quot;]
+  W --&gt;|calls| S_avbryt_Kampanje_p</pre></div></div><div class="card" id="k-sec-cls"><h3>Class diagram</h3><div class="mer"><pre class="mermaid">classDiagram
+  direction LR
+  class W[&quot;kampanjeregister.w (window)&quot;]
+  class T_Kampanjehode[&quot;Kampanjehode (table)&quot;]
+  W ..&gt; T_Kampanjehode : updates
+  class T_KampanjeLinje[&quot;KampanjeLinje (table)&quot;]
+  W ..&gt; T_KampanjeLinje : via server routine
+  class T_ArtPris[&quot;ArtPris (table)&quot;]
+  W ..&gt; T_ArtPris : via server routine
+  class T_ArtBas[&quot;ArtBas (table)&quot;]
+  W ..&gt; T_ArtBas : via server routine
+  class T_Prisko[&quot;Prisko (table)&quot;]
+  W ..&gt; T_Prisko : via server routine
+  class T_PrisProfil[&quot;PrisProfil (table)&quot;]
+  W ..&gt; T_PrisProfil : reads
+  class T_SysPara[&quot;SysPara (table)&quot;]
+  W ..&gt; T_SysPara : reads
+  class T_Butiker[&quot;Butiker (table)&quot;]
+  W ..&gt; T_Butiker : reads
+  class S_kampanje_kontroll_p[&quot;kampanje_kontroll.p (server routine)&quot;]
+  W --&gt; S_kampanje_kontroll_p : calls
+  class S_kampanjehode_aktiver_p[&quot;kampanjehode_aktiver.p (server routine)&quot;]
+  W --&gt; S_kampanjehode_aktiver_p : calls
+  class S_kampanjehode_tagprofil_p[&quot;kampanjehode_tagprofil.p (server routine)&quot;]
+  W --&gt; S_kampanjehode_tagprofil_p : calls
+  class S_kampanjehode_rowidliste_p[&quot;kampanjehode_rowidliste.p (server routine)&quot;]
+  W --&gt; S_kampanjehode_rowidliste_p : calls
+  class S_kampanje_leggtilikkeaktive_p[&quot;kampanje_leggtilikkeaktive.p (server routine)&quot;]
+  W --&gt; S_kampanje_leggtilikkeaktive_p : calls
+  class S_Kampanjehode_kopier_p[&quot;Kampanjehode_kopier.p (server routine)&quot;]
+  W --&gt; S_Kampanjehode_kopier_p : calls
+  class S_kampanje_opprettny_p[&quot;kampanje_opprettny.p (server routine)&quot;]
+  W --&gt; S_kampanje_opprettny_p : calls
+  class S_kampanje_import_p[&quot;kampanje_import.p (server routine)&quot;]
+  W --&gt; S_kampanje_import_p : calls
+  class S_kampanje_byttprofilNr_p[&quot;kampanje_byttprofilNr.p (server routine)&quot;]
+  W --&gt; S_kampanje_byttprofilNr_p : calls
+  class S_kampanje_antallpatilbud_p[&quot;kampanje_antallpatilbud.p (server routine)&quot;]
+  W --&gt; S_kampanje_antallpatilbud_p : calls
+  class S_kampanjeartiklertilkasse_p[&quot;kampanjeartiklertilkasse.p (server routine)&quot;]
+  W --&gt; S_kampanjeartiklertilkasse_p : calls
+  class S_prisprofil_liste_p[&quot;prisprofil_liste.p (server routine)&quot;]
+  W --&gt; S_prisprofil_liste_p : calls
+  class S_avbryt_Kampanje_p[&quot;avbryt_Kampanje.p (server routine)&quot;]
+  W --&gt; S_avbryt_Kampanje_p : calls
+  class C_kampanjeEndreAktiv_w[&quot;kampanjeEndreAktiv.w (sub-window)&quot;]
+  W --&gt; C_kampanjeEndreAktiv_w : opens
+  class C_KampanjeSalg_w[&quot;KampanjeSalg.w (sub-window)&quot;]
+  W --&gt; C_KampanjeSalg_w : opens
+  class C_KampanjeDialogIkkeAktiverte_w[&quot;KampanjeDialogIkkeAktiverte.w (sub-window)&quot;]
+  W --&gt; C_KampanjeDialogIkkeAktiverte_w : opens
+  class C_KampanjeAktivePatilbud_w[&quot;KampanjeAktivePatilbud.w (sub-window)&quot;]
+  W --&gt; C_KampanjeAktivePatilbud_w : opens
+  class C_JBoxSelector_w[&quot;JBoxSelector.w (sub-window)&quot;]
+  W --&gt; C_JBoxSelector_w : opens
+  class C_LagerListeButArtStr_w[&quot;LagerListeButArtStr.w (sub-window)&quot;]
+  W --&gt; C_LagerListeButArtStr_w : opens
+  class C_SalgLager_w[&quot;SalgLager.w (sub-window)&quot;]
+  W --&gt; C_SalgLager_w : opens
+  class C_LagerListeModButStr_w[&quot;LagerListeModButStr.w (sub-window)&quot;]
+  W --&gt; C_LagerListeModButStr_w : opens</pre></div></div><div class="card" id="k-sec-seq"><h3>Sequence diagram</h3><div class="mer"><pre class="mermaid">sequenceDiagram
+  participant U as User
+  participant W as kampanjeregister.w
+  participant P_kampanje_kontroll_p as kampanje_kontroll.p
+  participant P_kampanjehode_aktiver_p as kampanjehode_aktiver.p
+  participant P_Kampanjehode as Kampanjehode
+  U-&gt;&gt;W: presses &#x27;activate&#x27; (TilPrisko   Fetch from stock)
+  W-&gt;&gt;P_kampanje_kontroll_p: CallServerProc - check
+  P_kampanje_kontroll_p--&gt;&gt;W: ok or error message
+  W-&gt;&gt;P_kampanjehode_aktiver_p: processRowsNoMessage - activate
+  P_kampanjehode_aktiver_p-&gt;&gt;P_Kampanjehode: sets active
+  W--&gt;&gt;U: message</pre></div></div><div class="card" id="k-sec-uc"><h3>Use cases</h3><ul><li>New campaign</li><li>Copy campaign</li><li>Activate campaign (check first)</li><li>Cancel campaign</li><li>Import campaign</li><li>Change price profile</li><li>Tag price profile</li><li>Add items from stock</li><li>Add inactive</li><li>Add to till</li><li>Show sales</li></ul></div><div class="card" id="k-sec-srv"><h3>Server routines</h3><ul><li>kampanje_kontroll.p – Check before activation (ArtPris, KampanjeHode)</li><li>kampanjehode_aktiver.p – Activates campaign</li><li>kampanjehode_tagprofil.p – Tags price profile on campaign (KampanjeProfil)</li><li>kampanjehode_rowidliste.p – Rowid list of chosen campaigns</li><li>kampanje_leggtilikkeaktive.p – Adds inactive items to campaign</li><li>Kampanjehode_kopier.p – Copies campaign (KampanjeHode, KampanjeLinje)</li><li>kampanje_opprettny.p – Creates new campaign</li><li>kampanje_import.p – Imports campaign from file</li><li>kampanje_byttprofilNr.p – Changes price profile number on campaign lines</li><li>kampanje_antallpatilbud.p – Number of items on offer</li><li>kampanjeartiklertilkasse.p – Sends campaign articles to till</li><li>prisprofil_liste.p – List of price profiles for combo box</li><li>avbryt_Kampanje.p – Cancels campaign and resets prices (1438 lines, AppBuilder-generated)</li></ul></div><div class="card" id="k-sec-win"><h3>Sub-programs and windows</h3><ul><li>kampanjeEndreAktiv.w – Change active campaign (description and data)</li><li>KampanjeSalg.w – Sales for campaign</li><li>KampanjeDialogIkkeAktiverte.w – Dialog of non-activated items</li><li>KampanjeAktivePatilbud.w – Active items on offer</li><li>JBoxSelector.w – Selection (price profile and campaign)</li><li>LagerListeButArtStr.w – Stock list to add items (&#x27;16|45|&#x27;)</li><li>SalgLager.w – Sold% stock</li><li>LagerListeModButStr.w – Model lookup</li></ul></div><div class="card" id="k-sec-notes"><h3>Notes</h3><ul><li>Cancel calls avbryt_Kampanje.p from several places (save, cancel, &#x27;fetch from campaign&#x27; and &#x27;number on offer&#x27;). The routine is large and not read line by line.</li><li>Model choice for campaign and date/time is in the conversion document (28.11.2026).</li><li>The main program is kampanjeregister.w. The sub-menu also has SalgLager.w and KampanjeSalg.w, which are not analysed separately.</li></ul></div><p><a href="index.html">← Back to menu structure</a></p></div></section>
+<footer><div class="wrap">PRSDoc · PRSWeb menydokumentasjon</div></footer>
+<script>mermaid.initialize({startOnLoad:true,securityLevel:'loose'});</script>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script><script>
+(function(){
+  var ov = document.createElement('div');
+  ov.id = 'dia-overlay';
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML = '<button id="dia-close" type="button">✕ Esc</button><div class="dia-box"></div>';
+  document.body.appendChild(ov);
+  var box = ov.querySelector('.dia-box');
+  function close(){ ov.classList.remove('open'); box.innerHTML = ''; }
+  function open(m){
+    var svg = m.querySelector('svg');
+    if(!svg) return;
+    var c = svg.cloneNode(true);
+    c.removeAttribute('height');
+    c.style.maxWidth = 'none';
+    box.innerHTML = '';
+    box.appendChild(c);
+    ov.classList.add('open');
+    ov.scrollTop = 0;
+    ov.querySelector('#dia-close').focus();
+  }
+  document.querySelectorAll('.mer').forEach(function(m){
+    m.setAttribute('tabindex','0');
+    m.setAttribute('role','button');
+    m.setAttribute('aria-label','Åpne diagram i fullskjerm');
+    m.addEventListener('click', function(){ open(m); });
+    m.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(m); } });
+  });
+  ov.addEventListener('click', function(e){ if(e.target===ov || e.target.id==='dia-close') close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('open')) close(); });
+})();
+</script>
+</body></html>

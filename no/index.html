@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PRS REST API – oversikt</title>
-<script>try{localStorage.setItem("prsdoc-lang","no")}catch(e){}</script>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
 <link rel="stylesheet" href="../assets/doc.css">
 </head>
 <body>
@@ -12,7 +25,7 @@
 <span class="brand">PRS REST API</span>
 <nav class="lang" aria-label="Språk"><a href="../no/index.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/index.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/index.html" lang="en" hreflang="en">English</a></nav>
 </div>
-<div class="wrap"><nav class="pages"><a href="index.html" class="active">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a></nav></div>
+<div class="wrap"><nav class="pages"><a href="index.html" class="active">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html">Migrering</a></nav></div>
 </header>
 <main class="wrap">
 

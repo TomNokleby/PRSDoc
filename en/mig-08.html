@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migration 8: Build, Git, rollout and operations</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/mig-08.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-08.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-08.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a><a href="migrering.html" class="active">Migration</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migration"><a href="mig-01.html">1 Starting points</a><a href="mig-02.html">2 Server and JukeBox</a><a href="mig-03.html">3 PRS to PRSRestCl</a><a href="mig-04.html">4 PRSRestCl to PRSWeb</a><a href="mig-05.html">5 Modules</a><a href="mig-06.html">6 Data and reports</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html" class="active">8 Build and rollout</a><a href="mig-09.html">9 Status and next steps</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>8 Build, Git, rollout and operations</h1>
+<p class="lead">Compiled files and dependencies must match the runtime on the target server. Rollout is therefore more than running <code>git pull</code>.</p>
+
+<h2>Build the whole chain in the right environment</h2>
+<ul>
+<li><strong>ABL build:</strong> use the PRS compile agent with the ordinary <code>Pf/Prs.pf</code> and the necessary databases.</li>
+<li><strong>Temp-db:</strong> follow the agent's setup, with temp-db at <code>-1</code> and disconnect after compilation.</li>
+<li><strong>Web and manifest:</strong> build PRSWeb and server web. Include adapters, native entry points, JS/CSS and resource files.</li>
+<li><strong>Check:</strong> check <code>.r</code> files, database bindings, assembly versions, report dependencies and relevant logs.</li>
+</ul>
+
+<h2>Several repositories deliver one solution</h2>
+<p>The deployment routine covers seven repositories. The correct branch and upstream must be set for each of them.</p>
+<table>
+<tr><th>Repository</th><th>Delivers</th><th>Why a pull alone may be insufficient</th></tr>
+<tr><td>PRS</td><td>Server logic, server web and classic client</td><td>ABL must be built, copied and activated</td></tr>
+<tr><td>PRSRestCl + PRSRest</td><td>WebClient and related service code</td><td>The correct <code>.r</code> chain and runtime dependencies</td></tr>
+<tr><td>JukeBox + assemblies + QlikStg</td><td>Shared framework, components and integrations</td><td>A shared change may live in another repository</td></tr>
+<tr><td>PRSWeb</td><td>Browser code and tests</td><td>Build, publication and browser cache must be checked</td></tr>
+</table>
+
+<h2>INI, PF, cmd and db files are local operational data</h2>
+<ul>
+<li><strong>The Git rule:</strong> <code>*.ini</code> and <code>*.pf</code> files, and the <code>cmd/</code> and <code>db/</code> folders, must not be tracked.</li>
+<li><strong>Limitation:</strong> <code>.gitignore</code> prevents new additions, but does not protect a file that is already tracked. Removing it from the index leaves the file in place locally.</li>
+<li><strong>Server update:</strong> take a backup before the first pull that removes previously tracked files. Update the repositories, and restore local files and folders. Confirm the content before services or clients are started.</li>
+</ul>
+
+<h2>Rollout is more than git pull</h2>
+<p>Run step by step, and check the result before the next step.</p>
+<ol>
+<li><strong>Secure and update:</strong> back up local operational files. Check remotes, branch and upstream, and use a controlled <code>ff-only</code> pull.</li>
+<li><strong>Build and publish:</strong> run the project's build and deploy with the correct paths. The manifest must cover both web and ABL.</li>
+<li><strong>Activate:</strong> refresh the WEB routes with Activate or Deploy according to the setup. Clarify whether loaded ABL code requires a new session or agent.</li>
+<li><strong>Verify:</strong> test the endpoint and the logged-in module. Compare the hash of the built and live files, and check the server logs.</li>
+</ol>
+
+<h2>Check the right layer before you change anything</h2>
+<p>That PASOE shows «Running» does not prove that the whole client chain works.</p>
+<table>
+<tr><th>Symptom</th><th>Check first</th><th>Next check</th></tr>
+<tr><td>HTTP 403</td><td>URL, WEB/APSV adapter and access setup</td><td>Handler, server log and current user</td></tr>
+<tr><td>Login shown again, or 401</td><td>Token, session and <code>USER_INACTIVE</code> in the log</td><td>Active user and session validation</td></tr>
+<tr><td>«Database identity missing»</td><td>Approved user and the server's database identity</td><td>Correct service code and running agent session</td></tr>
+<tr><td>Old or hidden menu choice</td><td>Menu data, program name and source version</td><td>JukeBox/<code>.r</code>, deploy, PROPATH and cache</td></tr>
+</table>
+
+<h2>Document the target environment and a return plan</h2>
+<p>Local machines, test and production must be treated as different runs.</p>
+<ul>
+<li><strong>Environment check:</strong> OpenEdge and WebClient (bitness and version), assemblies, PROPATH, parameter files and connected databases.</li>
+<li><strong>Port and identity:</strong> port, web app, transporter and user identity.</li>
+<li><strong>After rollout:</strong> run short smoke tests on agreed modules. Keep the version, logs and approval result. Have the previous build and local settings ready for restoration.</li>
+</ul>
+
+</main>
+<footer class="wrap">Basis: PRS-migrering.pptx (30 Dec 2026), project guides and git history in PRSRestCl, PRSWeb and PRS. Describes local code and experience, not a new GANT verification.</footer>
+</body>
+</html>

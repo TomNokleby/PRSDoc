@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 9: Status og videre arbeid</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-09.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/mig-09.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/mig-09.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgangspunkt</a><a href="mig-02.html">2 Server og JukeBox</a><a href="mig-03.html">3 PRS til PRSRestCl</a><a href="mig-04.html">4 PRSRestCl til PRSWeb</a><a href="mig-05.html">5 Moduler</a><a href="mig-06.html">6 Data og rapporter</a><a href="mig-07.html">7 Testing</a><a href="mig-08.html">8 Bygg og utrulling</a><a href="mig-09.html" class="active">9 Status og videre</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>9 Status og videre gjennomføring</h1>
+<p class="lead">Denne siden beskriver dokumentert lokal kode og erfaring. Den er ikke en ny verifikasjon i GANT.</p>
+
+<h2>Hvor står modulene?</h2>
+<table>
+<tr><th>Modul</th><th>Dokumentert overføring</th><th>Viktig avgrensning</th></tr>
+<tr><td>Statistikk og analyser</td><td>PRSRestCl og PRSWeb med gjenbrukt motor</td><td>Kundeutvalg og konkrete rapporter må regresjonstestes</td></tr>
+<tr><td>Menyredigering</td><td>Native trevisning, detaljer og webflyt</td><td>Rettigheter, lagring og forhåndsvisning i målmiljø</td></tr>
+<tr><td>Pakkseddelregister</td><td>PRSRestCl og web med tre hovedfaner</td><td>Reelle lager-, import- og skriverhandlinger gjenstår i testplanen</td></tr>
+<tr><td>Artikkelkort</td><td>Serverforberedelse og DB-fri GUI-kjede i PRS</td><td>Full port til PRSRestCl og web er et senere steg</td></tr>
+</table>
+
+<h2>Slik tar vi neste program gjennom samme løp</h2>
+<ol>
+<li><strong>Kartlegg og klassifiser:</strong> velg ett av de fire startpunktene. Finn hele kallkjeden og avtal testscenariene.</li>
+<li><strong>Skill data fra GUI:</strong> bruk JukeBox-serverrutiner og typede kontrakter. Bevis en DB-fri klient der det er nødvendig.</li>
+<li><strong>Bygg klientene:</strong> fullfør PRSRestCl-flyten før web der dette løpet velges. Gjenbruk motoren, og bygg webadapter og grensesnitt.</li>
+<li><strong>Verifiser og rull ut:</strong> kontroller datalikhet, funksjoner, ytelse og rapporter. Bygg og prøv i test før produksjon.</li>
+</ol>
+
+<h2>Ferdig betyr at hele arbeidsprosessen virker</h2>
+<p>Dette er felles ferdigkriterier, uansett hvilket rammeverk programmet kom fra.</p>
+<ul>
+<li><strong>Funksjon og data:</strong> alle faner, oppslag, handlinger og rapporter er med. Ingen direkte databasebinding i klientkjeden. Lagring, samtidighet og sideeffekter er kontrollert.</li>
+<li><strong>Leveranse og drift:</strong> riktig kode, <code>.r</code>-filer, webressurser og avhengigheter er publisert. Målmiljø, bruker og PASOE-innganger er prøvd.</li>
+<li><strong>Dokumentasjon:</strong> testbevis, kjente grenser og videre ansvar er dokumentert.</li>
+</ul>
+
+<h2>Kildekart</h2>
+<p>Lokale prosjektfiler er grunnlaget. Ingen av dem er lastet opp eller publisert.</p>
+<table>
+<tr><th>Dokument</th><th>Bruk</th><th>Plassering i lokal prosjektrot</th></tr>
+<tr><td>Konverteringsveiledning</td><td>Metode, erfaringer, statistikk, analyser og drift</td><td><code>PRSRestCl/PRSRestClTilPRSWeb.md</code></td></tr>
+<tr><td>64-bit og GUI-veiledning</td><td>OCX, native/.NET, livssyklus og kompilering</td><td><code>PRS/OCX_MIGRERING_64BIT.md</code></td></tr>
+<tr><td>Artikkelkortstatus</td><td>DB-fri kjede, listeinngang og testgrenser</td><td><code>PRS/docs/artikkelkort-server/STATUS.md</code></td></tr>
+<tr><td>Pakkseddel web</td><td>Omfang, eierskap og gjenstående funksjonsprøver</td><td><code>PRSWeb/docs/packing-web.md</code></td></tr>
+<tr><td>JBoxASlib.p</td><td>Lokal og fjern transport, og datasettkall</td><td>jukebox/lib</td></tr>
+<tr><td>OrderHandler.cls</td><td>Innlogging, menyrettigheter og modusdispatch</td><td>PRS/serverweb/src/prs/api</td></tr>
+<tr><td>Deploy.ps1 og Activate.ps1</td><td>Repositoryer, publisering og refreshWeb</td><td>PRS/serverweb/tools</td></tr>
+<tr><td>README og modulveiledninger</td><td>Webkomponenter, språk, tema og tester</td><td>PRSWeb/README.md og docs</td></tr>
+</table>
+
+</main>
+<footer class="wrap">Grunnlag: PRS-migrering.pptx (30.12.2026), prosjektveiledninger og git-historikk i PRSRestCl, PRSWeb og PRS. Beskriver lokal kode og erfaring, ikke ny GANT-verifisering.</footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS – Migrering 5: Funktionsbevarande i moduler</title>
+<script>(function(){
+var m=location.pathname.match(/\/(no|sv|en)\/([^\/]*)$/);
+try{
+  var s=localStorage.getItem('prsdoc-lang');
+  if(m && (s==='no'||s==='sv'||s==='en') && s!==m[1]){
+    location.replace(location.pathname.replace(/\/(no|sv|en)\/([^\/]*)$/,'/'+s+'/$2')+location.search+location.hash);
+  }
+}catch(e){}
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest?ev.target.closest('a[href]'):null; if(!a) return;
+  var mm=(a.getAttribute('href')||'').match(/(^|\/)(no|sv|en)\/[^\/]*$/);
+  if(mm){try{localStorage.setItem('prsdoc-lang',mm[2]);}catch(e){}}
+});
+})();</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/mig-05.html" lang="no" hreflang="no">Norsk</a><a href="../sv/mig-05.html" lang="sv" hreflang="sv" class="active">Svenska</a><a href="../en/mig-05.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Översikt</a><a href="vare.html">Artiklar</a><a href="lokasjonsliste.html">Platslista</a><a href="prsrest.html">PRS-resurser</a><a href="ovrige.html">Övriga tjänster</a><a href="migrering.html" class="active">Migrering</a></nav></div>
+<div class="subbar"><div class="wrap"><nav class="pages" aria-label="Migrering"><a href="mig-01.html">1 Utgångspunkt</a><a href="mig-02.html">2 Server och JukeBox</a><a href="mig-03.html">3 PRS till PRSRestCl</a><a href="mig-04.html">4 PRSRestCl till PRSWeb</a><a href="mig-05.html" class="active">5 Moduler</a><a href="mig-06.html">6 Data och rapporter</a><a href="mig-07.html">7 Testning</a><a href="mig-08.html">8 Bygge och utrullning</a><a href="mig-09.html">9 Status och vidare</a></nav></div></div>
+</header>
+<main class="wrap">
+
+<h1>5 Funktionsbevarande i konkreta moduler</h1>
+<p class="lead">Det som kontrolleras i en modul är inte bara att den öppnas. Alla flikar, sidfunktioner, rapporter och sidoeffekter ska fungera som tidigare.</p>
+
+<h2>Statistik: alla 15 flikar, samma beräkningsmotor</h2>
+<p>Typad, tillståndslös körning ersätter beroendet av det gamla rapportfönstret.</p>
+<table>
+<tr><th>Funktionsbredd</th><th>Innehåll</th></tr>
+<tr><td>Varor och organisation</td><td>Avdelning, huvudgrupp, varugrupp och leverantör</td></tr>
+<tr><td>Försäljning</td><td>Kassör, säljare, butik, artikel och nonsale</td></tr>
+<tr><td>Kunder och lager</td><td>Kund, medlem, Lager (Art), Lager (Stat), jämförelse och kampanj</td></tr>
+</table>
+<ul>
+<li><strong>Teknisk kedja:</strong> <code>server/rapportgen_execute.p</code> med gemensamt kontrakt.</li>
+<li><strong>Grid:</strong> .NET-grid i PRSRestCl och webbgrid i PRSWeb.</li>
+<li><strong>Tjänst:</strong> <code>prs/statistics/service.p</code> levererar API, resultat och rapport.</li>
+</ul>
+
+<h2>Analyser: tio flikar och detaljerna</h2>
+<p><code>wrapportplus.w</code> överförs som en hel arbetsyta, inte bara som en datalista.</p>
+<table>
+<tr><th>Flikarna</th><th>Det som måste finnas med</th></tr>
+<tr><td>Translogg, Kvitton och Kalkylkontroll</td><td>Alla kriterier, uppslag och fältens standardvärden</td></tr>
+<tr><td>Beställningar, Säsongsanalys och Mässanalys</td><td>Specialrapport, artikelurval, export och PDF</td></tr>
+<tr><td>Månadsrapport, Överföringar, Rabattanalyser och Webborder</td><td>Kort, detaljer och flikspecifika åtgärder</td></tr>
+</table>
+
+<h2>Packsedlar: huvud, varor och priser hänger ihop</h2>
+<p>Huvudposten avgör vilka barnposter och åtgärder som är giltiga.</p>
+<table>
+<tr><th>Flik</th><th>Arbetsflöde som ska bevaras</th><th>Viktiga kopplingar</th></tr>
+<tr><td>Packsedlar</td><td>Urval, nytt, orderssökning, kopior och butiksbyte</td><td>Vidarebefordra, ångra och motbokning</td></tr>
+<tr><td>Varor</td><td>Levererat/rest, skanning, artikel och storlek</td><td>Streckkod, rensning, etikett och inlämning</td></tr>
+<tr><td>Priser</td><td>Original, gällande och nytt pris, samt avvikelser</td><td>Efterberäkning, frakfördelning och set-utpris</td></tr>
+<tr><td>Gemensamt</td><td>Navigering, detaljer, faktura, PDF och export</td><td>Behörigheter, status och samtidiga ändringar</td></tr>
+</table>
+<p>Hela urvalet körs i omgångar. Vid ett senare fel kan tidigare omgångar redan ha utförts.</p>
+
+<h2>Artikelkortet</h2>
+<ul>
+<li><strong>Genomfört i PRS-koden:</strong> databasarbetet är flyttat till headless serverrutiner. GUI-kedjan använder JukeBox och temp-tabeller. Listingången bevarar ordning och affärsnycklar.</li>
+<li><strong>Fortsatt klientarbete:</strong> förberedelsen är i sig inte en konvertering till PRSRestCl eller webben. Bevara flikar, pris, lager, order, bilder och underdialoger. Testa menystart, uppslag, navigering och stängning.</li>
+</ul>
+
+<h2>Mindre synliga funktioner räknas också</h2>
+<table>
+<tr><th>Område</th><th>Exempel</th><th>Kontrollera efter överföring</th></tr>
+<tr><td>Menyredigering</td><td>Trädval, detaljer, användargrupper och delare</td><td>Första val och resize visar detaljer direkt</td></tr>
+<tr><td>Dagsavslut</td><td>Korrigeringar, verifikatgenerering och PDF</td><td>Ny, ändra och ta bort, summor och rätt tecken</td></tr>
+<tr><td>Order och reservationer</td><td>Lägesberoende fält och levererade order</td><td>Rätt redigeringsbehörighet och följdhändelser</td></tr>
+<tr><td>Varuinventering och import</td><td>Huvud, rader, plats, fil och nollvärden</td><td>Fullständigt dataset, låsning, stämpling och felretur</td></tr>
+</table>
+<div class="explain"><strong>Fördjupning.</strong> Ett typiskt felbild är att en rapport eller utskrift ser rätt ut på skärmen men ger fel summor eller tecken i PDF:en. Därför används samma funktionsmatris för alla moduler, även för det som ser ut som bakgrundsfunktioner.</div>
+
+</main>
+<footer class="wrap">Underlag: PRS-migrering.pptx (30.12.2026), projektguider och git-historik i PRSRestCl, PRSWeb och PRS. Beskriver lokal kod och erfarenhet, inte ny GANT-verifiering.</footer>
+</body>
+</html>
