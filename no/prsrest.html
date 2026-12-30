@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – PRS-ressurser</title>
+<script>try{localStorage.setItem("prsdoc-lang","no")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/prsrest.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/prsrest.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/prsrest.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html" class="active">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>PRS-ressurser</h1>
+<p class="lead">Ressursene Lager, TelleHode og Tellelinje finnes i ABL-klassene i <code>AppServer/bo</code>. VareLager finnes i <code>AppServer/rfid</code>. Tjenesten er registrert i <code>.services/Expose/rest/PRSRestService</code> med adressen <code>/PRSRestService</code>.</p>
+<h2>Lager</h2>
+<p>Ressurs: <code>/Lager</code>. Datasett: <code>dsLager</code> med tabellen <code>ttLager</code>.</p>
+<table>
+<tr><th>Metode</th><th>Sti</th><th>Beskrivelse</th></tr>
+<tr><td>GET</td><td><code>/Lager?filter={filter}</code></td><td>Leser rader (ReadData). Svar: datasettet.</td></tr>
+<tr><td>POST</td><td><code>/Lager</code></td><td>Oppretter rader (CreateData).</td></tr>
+<tr><td>PUT</td><td><code>/Lager</code></td><td>Oppdaterer rader (UpdateData).</td></tr>
+<tr><td>DELETE</td><td><code>/Lager</code></td><td>Sletter rader (DeleteData).</td></tr>
+<tr><td>Submit</td><td><code>/Lager/SubmitLager</code></td><td>Sender inn (Submit). Verb: se merknadene nederst.</td></tr>
+</table>
+<h3>Felt i ttLager</h3>
+<p class="fields"><code>id, EDato, ETid, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, ArtikkelNr, VVarekost, SistInnlevert, Butik, AntSolgt, BrekkAnt, IntAnt, ReklAnt, ReklLAnt, KjopAnt, JustAnt, JustVerdi, SvinnAnt, SvinnVerdi, NedAnt, NedVerdi, VerdiSolgt, BrekkVerdi, IntVerdi, ReklVerdi, VerdiRabatt, AntRab, SVK</code></p>
+<h2>TelleHode</h2>
+<p>Ressurs: <code>/TelleHode</code>. Datasett: <code>dsTelleHode</code> med tabellen <code>ttTelleHode</code>. Hodet for en telling.</p>
+<table>
+<tr><th>Metode</th><th>Sti</th><th>Beskrivelse</th></tr>
+<tr><td>GET</td><td><code>/TelleHode?filter={filter}</code></td><td>Leser rader (ReadData). Svar: datasettet.</td></tr>
+<tr><td>POST</td><td><code>/TelleHode</code></td><td>Oppretter rader (CreateData).</td></tr>
+<tr><td>PUT</td><td><code>/TelleHode</code></td><td>Oppdaterer rader (UpdateData).</td></tr>
+<tr><td>DELETE</td><td><code>/TelleHode</code></td><td>Sletter rader (DeleteData).</td></tr>
+<tr><td>Submit</td><td><code>/TelleHode/SubmitTelleHode</code></td><td>Sender inn (Submit). Verb: se merknadene nederst.</td></tr>
+</table>
+<h3>Felt i ttTelleHode</h3>
+<p class="fields"><code>id, TelleNr, EDato, ETid, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, Beskrivelse, TTId, TBId, Notat, StartDato, Oppdatert, AntallPar, AntallTalt, OpptVerdi, VerdiDiff, AntallDiff, OpprVerdi, ButikkListe, AntLinjer, TilButikk, OrdreNr, PkSdlNr, BatchNr, TelleType, KobletTilTelleNr, LokasjonsId, BrukerIdPDA, FilDatoPDA, FilTidPDA, VerdiNegDiff, VerdiPosDiff, AntallNegDiff, AntallPosDiff, FilId</code></p>
+<h2>Tellelinje</h2>
+<p>Ressurs: <code>/Tellelinje</code>. Datasett: <code>dsTelleLinje</code> med tabellen <code>ttTelleLinje</code>. Linjene i en telling.</p>
+<table>
+<tr><th>Metode</th><th>Sti</th><th>Beskrivelse</th></tr>
+<tr><td>GET</td><td><code>/Tellelinje?filter={filter}</code></td><td>Leser rader (ReadData). Svar: datasettet.</td></tr>
+<tr><td>POST</td><td><code>/Tellelinje</code></td><td>Oppretter rader (CreateData).</td></tr>
+<tr><td>PUT</td><td><code>/Tellelinje</code></td><td>Oppdaterer rader (UpdateData).</td></tr>
+<tr><td>DELETE</td><td><code>/Tellelinje</code></td><td>Sletter rader (DeleteData).</td></tr>
+<tr><td>Submit</td><td><code>/Tellelinje/SubmitTellelinje</code></td><td>Sender inn (Submit). Verb: se merknadene nederst.</td></tr>
+</table>
+<h3>Felt i ttTelleLinje</h3>
+<p class="fields"><code>id, TelleNr, EDato, ETid, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, Merknad, Oppdatert, Vg, LopNr, LevKod, AntallPar, AntallTalt, OpprVerdi, OpptVerdi, VerdiDiff, AntallDiff, Nedskrevet, ArtikkelNr, Butik, Storl, Farg, Sasong, MatKod, VVareKost, VgLopNr, RabKr, Kode, Beskr, SeqNr, LevFargKod, OpprAntalTalt, LinjeNr</code></p>
+<h2>VareLager</h2>
+<p>Ressurs: <code>/VareLager</code>. Datasett: <code>dsVareLager</code> med tabellene <code>ttVareLager</code> og <code>ttLager</code>. Ved lesing hentes tilleggsinformasjon for hver rad.</p>
+<table>
+<tr><th>Metode</th><th>Sti</th><th>Beskrivelse</th></tr>
+<tr><td>GET</td><td><code>/VareLager?filter={filter}</code></td><td>Leser rader. Svar: <code>dsVareLager</code>.</td></tr>
+<tr><td>PUT</td><td><code>/VareLager/count</code></td><td>Teller treff. Body: filter. Svar: <code>numRecs</code>.</td></tr>
+</table>
+<p>Feltene i ttVareLager ligner dem som er beskrevet under VareOgLagerService, se <a href="vare.html">Vare</a>.</p>
+<div class="note"><strong>Merknader</strong>
+<ul>
+<li>Registreringen i <code>resourceModel.xml</code> under PRSRestService er ikke tolket her. Ressursene og operasjonene er hentet fra ABL-annotasjonene i klassene.</li>
+<li>Standardtilordningen er GET for read, POST for create, PUT for update og DELETE for delete. Verbet for submit-operasjonene er ikke entydig i kildekoden. Kontroller det mot tjenesteregistreringen.</li>
+<li>Tilhørigheten til en tjeneste for VareLager er ikke funnet i repoet.</li>
+</ul></div>
+
+</main>
+<footer class="wrap">Generert fra kildekoden i PRSRest. Sist kontrollert mot kildekoden: 2026-12-30.</footer>
+</body>
+</html>

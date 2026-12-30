@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – Lokasjonsliste</title>
+<script>try{localStorage.setItem("prsdoc-lang","no")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/lokasjonsliste.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/lokasjonsliste.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/lokasjonsliste.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html" class="active">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>Lokasjonsliste</h1>
+<p class="lead">Tjenesten tar imot tellelinjer fra lokasjonslisten og lagrer dem som en telling. Tellingen lagres i tabellene TelleHode og Tellelinje.</p>
+<h2>LokasjonslisteService – ressursen LokasjonsListe</h2>
+<p>Sti: <code>/rest/LokasjonslisteService/LokasjonsListe</code>. Datasettet er <code>dsTelleLinje</code> med tabellen <code>ttTelleLinje</code>. Ved serialisering heter tabellen <code>ttLokasjonsListe</code> og datasettet <code>dsLokasjonsliste</code>.</p>
+<table>
+<tr><th>Metode</th><th>Sti</th><th>Beskrivelse</th></tr>
+<tr><td>GET</td><td><code>/LokasjonsListe?filter={filter}</code></td><td>Henter tellelinjer. Svar: <code>dsTelleLinje</code>.</td></tr>
+<tr><td>POST</td><td><code>/LokasjonsListe</code></td><td>Oppretter telling. Ny eller oppdatering, se under.</td></tr>
+<tr><td>PUT</td><td><code>/LokasjonsListe</code></td><td>Oppdaterer telling. Samme logikk som POST.</td></tr>
+<tr><td>DELETE</td><td><code>/LokasjonsListe</code></td><td>Sletter linjer. Body: <code>dsTelleLinje</code>.</td></tr>
+<tr><td>PUT</td><td><code>/LokasjonsListe/SubmitLokasjonsListe</code></td><td>Sender inn tellingen.</td></tr>
+<tr><td>PUT</td><td><code>/LokasjonsListe/count</code></td><td>Teller linjer i Tellelinje. Body: filter.</td></tr>
+</table>
+<h3>Slik fungerer det</h3>
+<ul>
+<li><strong>Strekkode mangler:</strong> Når <code>Kode</code> er tom, slås strekkoden opp med artikkelnummer og størrelse (Storl).</li>
+<li><strong>POST og PUT:</strong> Finnes tellenummeret (TelleNr) allerede i Tellelinje, oppdateres tellingen. Finnes det ikke, opprettes en ny telling i TelleHode med neste ledige nummer, og linjene lagres i Tellelinje i én transaksjon.</li>
+<li><strong>Logg og filer:</strong> POST, PUT og SubmitLokasjonsListe skriver en JSON-kopi til fil på serveren, med dagens dato i filnavnet, og skriver meldinger til loggen. Det ser ut til å være feilsøkingskode. Vurder å fjerne den før produksjon.</li>
+</ul>
+<p class="note"><strong>Merknad:</strong> CreateLokasjonsListe og UpdateLokasjonsListe lagrer ikke via standard CreateData/UpdateData, fordi de kallene er utkommentert i kildekoden. Begge kaller i stedet lagreLokasjonsliste, som avgjør om tellingen skal oppdateres eller opprettes.</p>
+<h3>Felt i ttTelleLinje</h3>
+<p class="fields"><code>id, seq, TelleNr, LinjeNr, Butik, Kode, ArtikkelNr, Storl, AntallTalt, VVareKost, Merknad, Oppdatert, Beskr, SeqNr, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, LokTelleNr</code></p>
+<p>Nøkkelen er TelleNr, ArtikkelNr, Butik og Storl. Merknad og TelleNr er påkrevd.</p>
+<p class="note">Kilde: <code>AppServer/rfid/LokasjonsListe.cls</code>, <code>rfid/ttLokasjonsliste.i</code>, <code>rfid/dsLokasjonsliste.i</code>. Konfigurasjon: <code>PASOEContent/static/LokasjonslisteService.json</code>.</p>
+
+</main>
+<footer class="wrap">Generert fra kildekoden i PRSRest. Sist kontrollert mot kildekoden: 2026-12-30.</footer>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – overview</title>
+<script>try{localStorage.setItem("prsdoc-lang","en")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/index.html" lang="no" hreflang="no">Norsk</a><a href="../sv/index.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/index.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html" class="active">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>PRS REST API</h1>
+<p class="lead">Documentation for the REST services in the PRSRest project (REST API for use against PRS). The services are written in OpenEdge ABL and published through PASOE (Progress Application Server for OpenEdge).</p>
+<h2>Basics</h2>
+<ul>
+<li><strong>Format:</strong> All operations use JSON (<code>application/json</code>).</li>
+<li><strong>Address:</strong> The base URL in the Bruno environment is <code>http://localhost:8080/PRSRest</code>. The paths below are relative to it. REST resources are under <code>/rest/&lt;Service&gt;/&lt;Resource&gt;</code>, and web handlers under <code>/web/</code>. Server, port and webapp are set in the PASOE deployment.</li>
+<li><strong>Operations:</strong> Supported operations vary between services. The table below shows what is implemented in the source code.</li>
+<li><strong>Authentication and errors:</strong> Not described in the source code. Security and HTTP status codes are handled by PASOE.</li>
+</ul>
+<h2>Filter</h2>
+<p>Reading and counting are controlled by the <code>filter</code> parameter in the query string. For counting, the filter is sent in the request body. The source code supports three forms:</p>
+<ul>
+<li><strong>JSON with ablFilter:</strong> <code>{"ablFilter":"Kode = '7325706169718'"}</code>. The value is an ABL condition. This is the JFP form with support for ablFilter, top, skip, id and orderBy (VareService).</li>
+<li><strong>Comma-separated key=value pairs:</strong> <code>Kode=…,ButNr=…</code>. Used by VareOgLagerService.</li>
+<li><strong>Plain text:</strong> Passed on to the standard read method (ReadData) in the source code.</li>
+</ul>
+<h2>Services</h2>
+<table>
+<tr><th>Service</th><th>Resource(s)</th><th>Page</th></tr>
+<tr><td>VareService</td><td>Vare</td><td><a href="vare.html">Items</a></td></tr>
+<tr><td>VareOgLagerService</td><td>VareOgLager</td><td><a href="vare.html">Items</a></td></tr>
+<tr><td>LokasjonslisteService</td><td>LokasjonsListe</td><td><a href="lokasjonsliste.html">Location list</a></td></tr>
+<tr><td>PRSRestService</td><td>Lager, TelleHode, Tellelinje, VareLager (service membership of VareLager is on the page)</td><td><a href="prsrest.html">PRS resources</a></td></tr>
+<tr><td>BongService, KundeOrdreService, LagerEndretService, MedlemService</td><td>Bong, KundeOrdre, LagerEndret, Medlem</td><td><a href="ovrige.html">Other services</a></td></tr>
+</table>
+<h2>Supported operations</h2>
+<p>✔ = implemented in the source code. – = not implemented. "Bruno" = called in the Bruno collection, but the implementation is not in prsRest.</p>
+<table>
+<tr><th>Resource</th><th>GET</th><th>POST</th><th>PUT</th><th>DELETE</th><th>Submit</th><th>count</th><th>Note</th></tr>
+<tr><td>Vare (VareService)</td><td>✔</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✔</td><td>Read and count only.</td></tr>
+<tr><td>VareOgLager (VareOgLagerService)</td><td>✔</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Read only.</td></tr>
+<tr><td>VareLager</td><td>✔</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✔</td><td>Read and count only. Service membership: see PRS resources.</td></tr>
+<tr><td>LokasjonsListe (LokasjonslisteService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>POST and PUT save via lagreLokasjonsliste. The standard CreateData/UpdateData calls are commented out.</td></tr>
+<tr><td>Lager (PRSRestService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>–</td><td>Implemented in the class. Exposure in the service is not verified.</td></tr>
+<tr><td>TelleHode (PRSRestService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>–</td><td>Implemented in the class. Exposure in the service is not verified.</td></tr>
+<tr><td>Tellelinje (PRSRestService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>–</td><td>Implemented in the class. Exposure in the service is not verified.</td></tr>
+<tr><td>Bong (BongService)</td><td>–</td><td>Bruno</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Uses POST on /web/Bong. GET, PUT and DELETE are only declared in the JSON configuration.</td></tr>
+<tr><td>LagerEndret</td><td>Bruno</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Uses GET with a filter. No implementation in prsRest.</td></tr>
+<tr><td>Medlem</td><td>Bruno</td><td>Bruno</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Uses GET with Id and POST. No implementation in prsRest.</td></tr>
+</table>
+
+</main>
+<footer class="wrap">Generated from the PRSRest source code. Last checked against the source: 2026-12-30.</footer>
+</body>
+</html>

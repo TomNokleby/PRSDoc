@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – Other services</title>
+<script>try{localStorage.setItem("prsdoc-lang","en")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/ovrige.html" lang="no" hreflang="no">Norsk</a><a href="../sv/ovrige.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/ovrige.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html" class="active">Other services</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>Other services</h1>
+<p class="lead">These services are web handlers under <code>/web/</code> in PASOE. The handlers are registered in <code>.services/Expose/web</code>. Their implementation is not in the PRSRest source files that were reviewed. What is written here comes from the Bruno collection and the configuration.</p>
+<h2>BongService</h2>
+<p>The Bruno collection calls the service with POST on <code>/web/Bong</code>. The handler in <code>.services/Expose/web/BongService</code> is <code>BongWebHandler:/Bong</code>, which is the same path. The JSON configuration in <code>PASOEContent/static/BongService.json</code> instead uses the address <code>/web/pdo/BongService</code> and the resource <code>/BongService</code>. Check which path applies in the deployment.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Source</th><th>Description</th></tr>
+<tr><td>POST</td><td><code>/web/Bong</code></td><td>Bruno</td><td>Creates a receipt with a receipt header and receipt lines. Body: <code>dsBongHode</code>.</td></tr>
+<tr><td>GET, PUT, DELETE</td><td><code>/web/pdo/BongService/BongService</code></td><td>JSON configuration only</td><td>GET, PUT and DELETE are declared, see the table. Declared in the JSON configuration, but no implementation exists in prsRest. Not supported from this repository.</td></tr>
+</table>
+<p>The tables are defined in <code>AppServer/bo/bong.i</code>:</p>
+<ul>
+<li><strong>ttBongHode</strong> (receipt header), including: BongNr, ButikkNr, GruppeNr, KasseNr, KassererNr, SelgerNr, KundeNr, MedlemsNr, BongStatus, Dato, Tid, KundeNavn, KortType, Gradering, b_id.</li>
+<li><strong>ttBongLinje</strong> (receipt line), including: AlternativPrisRabatt, Antall, ArtikkelNr, BongNr, BongPris, BongTekst, ButikkNr, b_id.</li>
+</ul>
+<h2>LagerEndretService</h2>
+<p>The Bruno collection calls <code>GET /web/LagerEndret</code> with the filter <code>EndretDato=…,ButNr=…</code>, in the same way as VareOgLagerService. The handler is <code>LagerEndretWebHandler:/LagerEndret</code>. No response format is documented.</p>
+<h2>MedlemService</h2>
+<p>The Bruno collection calls <code>GET /web/Medlem?Id=…</code> to fetch one member, and <code>POST /web/Medlem</code> with a member (customer) to update. The handlers are registered as <code>MedlemWebHandler:/Medlem</code> and <code>/Medlem/{Id}</code>. Bruno uses the query parameter <code>Id</code>, while the configuration names a path with <code>{Id}</code>. Check which form applies.</p>
+<h2>KundeOrdreService</h2>
+<p>Resource: <code>/KundeOrdre</code>. Handler: <code>KundeOrdreHandler:/KundeOrdre</code>. No operations are described in the files reviewed, and the Bruno collection has no examples for it.</p>
+
+<h2>Examples from the Bruno collection</h2>
+<h3>BongService (POST /web/Bong)</h3>
+<p>Creates a receipt with a receipt header and one receipt line. Excerpt: the Bruno example has more fields, which are omitted here.</p>
+<p><strong>Request</strong></p>
+<pre><code>POST http://localhost:8080/PRSRest/web/Bong
+Accept: application/json
+Content-Type: application/json
+
+{
+  "dsBongHode": {
+    "ttBongHode": [
+      {
+        "BongNr": 17345,
+        "ButikkNr": 40,
+        "KasseNr": 80,
+        "KassererNr": 1.0,
+        "SelgerNr": 491,
+        "BongStatus": 2,
+        "ODato": "2026/10/17",
+        "OTid": 27,
+        "OAv": "491",
+        "Dato": "2026/10/17",
+        "Tid": 15,
+        "Belop": 640.0,
+        "KortType": 0,
+        "Gradering": 0,
+        "flKreditkort": true,
+        "TTId": 1,
+        "ttBongLinje": [
+          {
+            "ArtikkelNr": "7321360936970",
+            "Antall": 1.0,
+            "BongNr": 17345,
+            "BongPris": 640.0,
+            "BongTekst": "VAREPRØVER SKJORTER-317- L",
+            "ButikkNr": 40,
+            "KasseNr": 80,
+            "LinjeSum": 640.0,
+            "Strekkode": "7321360936970",
+            "VVarekost": 48.0,
+            "Mva%": 25.0,
+            "TTId": 1
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<p>The response format is not documented: the Bruno collection has no saved response for this call.</p>
+<h3>LagerEndret med Dato Endret og ButikkNr</h3>
+<p>Fetches stock changes by change date and store.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/web/LagerEndret?filter=EndretDato=01/01/2026,ButNr=16
+Accept: application/json</code></pre>
+<p>The response format is not documented: the Bruno collection has no saved response for this call.</p>
+<h3>MedlemService Hent med Id</h3>
+<p>Fetches one member. The Bruno file has a space before the value (Id= 100001), which must be removed.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/web/Medlem?Id=100001
+Accept: application/json</code></pre>
+<p>The response format is not documented: the Bruno collection has no saved response for this call.</p>
+<h3>MedlemsService Oppdater (POST /web/Medlem)</h3>
+<p>Sends a member (customer) with address and consents.</p>
+<p><strong>Request</strong></p>
+<pre><code>POST http://localhost:8080/PRSRest/web/Medlem
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "10022",
+  "customer_id": "100001",
+  "type": "customer",
+  "gender": "female",
+  "first_name": "Kari",
+  "last_name": "Nordmann",
+  "email": "kari.nordmann@example.no",
+  "phone_number": "+4799999999",
+  "custStatus": "Aktiv",
+  "favorite_store": "2",
+  "marketing_consent": {
+    "sms": {
+      "consent": true,
+      "updated_at": "2026-10-25T12:00:00"
+    },
+    "email": {
+      "consent": true,
+      "updated_at": "2026-10-25T12:00:00"
+    }
+  },
+  "addresses": [
+    {
+      "type": "home",
+      "address_line": "Testveien 1",
+      "address_line_2": "",
+      "postal_code": "0123",
+      "postal_place": "Oslo",
+      "country": "NO"
+    }
+  ]
+}</code></pre>
+<p>The response format is not documented: the Bruno collection has no saved response for this call.</p>
+
+</main>
+<footer class="wrap">Generated from the PRSRest source code. Last checked against the source: 2026-12-30.</footer>
+</body>
+</html>

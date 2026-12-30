@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – Övriga tjänster</title>
+<script>try{localStorage.setItem("prsdoc-lang","sv")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/ovrige.html" lang="no" hreflang="no">Norsk</a><a href="../sv/ovrige.html" lang="sv" hreflang="sv" class="active">Svenska</a><a href="../en/ovrige.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Översikt</a><a href="vare.html">Artiklar</a><a href="lokasjonsliste.html">Platslista</a><a href="prsrest.html">PRS-resurser</a><a href="ovrige.html" class="active">Övriga tjänster</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>Övriga tjänster</h1>
+<p class="lead">Dessa tjänster är webbhanterare under <code>/web/</code> i PASOE. Hanterarna är registrerade i <code>.services/Expose/web</code>. Implementationen finns inte i de källfiler i PRSRest som har granskats. Det som står här är hämtat från Bruno-samlingen och konfigurationen.</p>
+<h2>BongService</h2>
+<p>Bruno-samlingen anropar tjänsten med POST på <code>/web/Bong</code>. Hanteraren i <code>.services/Expose/web/BongService</code> är <code>BongWebHandler:/Bong</code>, och det är samma sökväg. JSON-konfigurationen i <code>PASOEContent/static/BongService.json</code> använder i stället adressen <code>/web/pdo/BongService</code> och resursen <code>/BongService</code>. Kontrollera vilken sökväg som gäller i driftmiljön.</p>
+<table>
+<tr><th>Metod</th><th>Sökväg</th><th>Källa</th><th>Beskrivning</th></tr>
+<tr><td>POST</td><td><code>/web/Bong</code></td><td>Bruno</td><td>Skapar ett kvitto med kvittohuvud och kvittorader. Body: <code>dsBongHode</code>.</td></tr>
+<tr><td>GET, PUT, DELETE</td><td><code>/web/pdo/BongService/BongService</code></td><td>Endast JSON-konfiguration</td><td>GET, PUT och DELETE är deklarerade, se tabellen. Deklarerad i JSON-konfigurationen, men ingen implementation finns i prsRest. Stöds inte från det här repot.</td></tr>
+</table>
+<p>Tabellerna är definierade i <code>AppServer/bo/bong.i</code>:</p>
+<ul>
+<li><strong>ttBongHode</strong> (kvittohuvud), bland annat: BongNr, ButikkNr, GruppeNr, KasseNr, KassererNr, SelgerNr, KundeNr, MedlemsNr, BongStatus, Dato, Tid, KundeNavn, KortType, Gradering, b_id.</li>
+<li><strong>ttBongLinje</strong> (kvittorad), bland annat: AlternativPrisRabatt, Antall, ArtikkelNr, BongNr, BongPris, BongTekst, ButikkNr, b_id.</li>
+</ul>
+<h2>LagerEndretService</h2>
+<p>Bruno-samlingen anropar <code>GET /web/LagerEndret</code> med filtret <code>EndretDato=…,ButNr=…</code>, på samma sätt som VareOgLagerService. Hanteraren är <code>LagerEndretWebHandler:/LagerEndret</code>. Svarsformatet är inte dokumenterat.</p>
+<h2>MedlemService</h2>
+<p>Bruno-samlingen anropar <code>GET /web/Medlem?Id=…</code> för att hämta en medlem, och <code>POST /web/Medlem</code> med en medlem (customer) för att uppdatera. Hanterarna är registrerade som <code>MedlemWebHandler:/Medlem</code> och <code>/Medlem/{Id}</code>. Bruno använder frågeparametern <code>Id</code>, och konfigurationen anger en sökväg med <code>{Id}</code>. Kontrollera vilken form som gäller.</p>
+<h2>KundeOrdreService</h2>
+<p>Resurs: <code>/KundeOrdre</code>. Hanterare: <code>KundeOrdreHandler:/KundeOrdre</code>. Inga operationer beskrivs i de granskade filerna, och Bruno-samlingen har inga exempel för den.</p>
+
+<h2>Exempel från Bruno-samlingen</h2>
+<h3>BongService (POST /web/Bong)</h3>
+<p>Skapar ett kvitto med kvittohuvud och en kvittorad. Utdrag: Bruno-exemplet har fler fält, och de är utelämnade här.</p>
+<p><strong>Request</strong></p>
+<pre><code>POST http://localhost:8080/PRSRest/web/Bong
+Accept: application/json
+Content-Type: application/json
+
+{
+  "dsBongHode": {
+    "ttBongHode": [
+      {
+        "BongNr": 17345,
+        "ButikkNr": 40,
+        "KasseNr": 80,
+        "KassererNr": 1.0,
+        "SelgerNr": 491,
+        "BongStatus": 2,
+        "ODato": "2026/10/17",
+        "OTid": 27,
+        "OAv": "491",
+        "Dato": "2026/10/17",
+        "Tid": 15,
+        "Belop": 640.0,
+        "KortType": 0,
+        "Gradering": 0,
+        "flKreditkort": true,
+        "TTId": 1,
+        "ttBongLinje": [
+          {
+            "ArtikkelNr": "7321360936970",
+            "Antall": 1.0,
+            "BongNr": 17345,
+            "BongPris": 640.0,
+            "BongTekst": "VAREPRØVER SKJORTER-317- L",
+            "ButikkNr": 40,
+            "KasseNr": 80,
+            "LinjeSum": 640.0,
+            "Strekkode": "7321360936970",
+            "VVarekost": 48.0,
+            "Mva%": 25.0,
+            "TTId": 1
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<p>Svarsformatet är inte dokumenterat: Bruno-samlingen innehåller ingen sparad respons för det här anropet.</p>
+<h3>LagerEndret med Dato Endret og ButikkNr</h3>
+<p>Hämtar lagerändringar efter ändringsdatum och butik.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/web/LagerEndret?filter=EndretDato=01/01/2026,ButNr=16
+Accept: application/json</code></pre>
+<p>Svarsformatet är inte dokumenterat: Bruno-samlingen innehåller ingen sparad respons för det här anropet.</p>
+<h3>MedlemService Hent med Id</h3>
+<p>Hämtar en medlem. Bruno-filen har ett mellanslag före värdet (Id= 100001), som måste tas bort.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/web/Medlem?Id=100001
+Accept: application/json</code></pre>
+<p>Svarsformatet är inte dokumenterat: Bruno-samlingen innehåller ingen sparad respons för det här anropet.</p>
+<h3>MedlemsService Oppdater (POST /web/Medlem)</h3>
+<p>Skickar en medlem (customer) med adress och samtycken.</p>
+<p><strong>Request</strong></p>
+<pre><code>POST http://localhost:8080/PRSRest/web/Medlem
+Accept: application/json
+Content-Type: application/json
+
+{
+  "id": "10022",
+  "customer_id": "100001",
+  "type": "customer",
+  "gender": "female",
+  "first_name": "Kari",
+  "last_name": "Nordmann",
+  "email": "kari.nordmann@example.no",
+  "phone_number": "+4799999999",
+  "custStatus": "Aktiv",
+  "favorite_store": "2",
+  "marketing_consent": {
+    "sms": {
+      "consent": true,
+      "updated_at": "2026-10-25T12:00:00"
+    },
+    "email": {
+      "consent": true,
+      "updated_at": "2026-10-25T12:00:00"
+    }
+  },
+  "addresses": [
+    {
+      "type": "home",
+      "address_line": "Testveien 1",
+      "address_line_2": "",
+      "postal_code": "0123",
+      "postal_place": "Oslo",
+      "country": "NO"
+    }
+  ]
+}</code></pre>
+<p>Svarsformatet är inte dokumenterat: Bruno-samlingen innehåller ingen sparad respons för det här anropet.</p>
+
+</main>
+<footer class="wrap">Genererad från källkoden i PRSRest. Senast kontrollerad mot källkoden: 2026-12-30.</footer>
+</body>
+</html>

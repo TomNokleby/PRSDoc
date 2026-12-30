@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – Items</title>
+<script>try{localStorage.setItem("prsdoc-lang","en")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/vare.html" lang="no" hreflang="no">Norsk</a><a href="../sv/vare.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/vare.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html" class="active">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>Items</h1>
+<p class="lead">Services for looking up items, barcodes, prices and stock balance.</p>
+<h2>VareService – the Vare resource</h2>
+<p>Reads items with barcode and prices. The response is the dataset <code>dsVare</code>: the item is in <code>ttVare</code> (serialized as <code>Vare</code>) and the prices are in <code>ttVarePris</code> (serialized as <code>VarePris</code>). The prices are nested under the item on the field <code>Kode</code>.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/rest/VareService/Vare?filter={filter}</code></td><td>Reads items. Response: <code>dsVare</code>.</td></tr>
+<tr><td>PUT</td><td><code>/rest/VareService/Vare/count</code></td><td>Counts matches. Body: filter. Response: <code>numRecs</code>.</td></tr>
+</table>
+<h3>Example</h3>
+<pre>GET /rest/VareService/Vare?filter=%7B%22ablFilter%22%3A%22Kode%20%3D%20'7325706169718'%22%7D</pre>
+<p>The filter in plain text is <code>{"ablFilter":"Kode = '7325706169718'"}</code>. Another example is <code>{"ablFilter":"eDato &gt;='30/05/2022'"}</code>, which fetches items with a change date from that date onwards.</p>
+<h3>Fields in ttVare</h3>
+<p class="fields"><code>id, seq, Kode (barcode), ArtikkelNr, Beskr, LevKod, LevFargKod, StrKode, Storl, Vg, VgBeskr, Hg, HgBeskr, AvdNr, AvdBeskr, VmId, VmBeskr, Farg, FarBeskr, Sasong, SasBeskr, LevNr, LevBeskr, AlfaFordeling, EDato, Pris, InnkjopsPris, Varekost, ProfilNr, Mva%, TilbPris, TilbFraDatoTid, TilbTilDatoTid, NOS</code></p>
+<p>EDato is a date, and the offer times (TilbFraDatoTid, TilbTilDatoTid) are datetimes. Amounts are decimals.</p>
+<h3>Fields in ttVarePris</h3>
+<p class="fields"><code>seq, Kode, ProfilNr, ButikkNr, EDato, Pris, InnkjopsPris, Varekost, Mva%, TilbPris, TilbFraDatoTid, TilbTilDatoTid</code></p>
+<p class="note">Source: <code>AppServer/rfid/Vare.cls</code>, <code>rfid/ttVare.i</code>, <code>rfid/dsVare.i</code>. Configuration: <code>PASOEContent/static/VareService.json</code>. Reading supports ablFilter, top, skip, id and orderBy.</p>
+
+<h2>VareOgLagerService – the VareOgLager resource</h2>
+<p>Looks up an item in a given store and returns the item with its stock balance. The response is the table <code>ttVareLager</code>.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/rest/VareOgLagerService/VareOgLager?filter=Kode=&lt;barcode&gt;,ButNr=&lt;store no&gt;</code></td><td>Fetches the item and stock for the store.</td></tr>
+</table>
+<ul>
+<li>The filter must have exactly two parts separated by a comma. Otherwise no rows are returned.</li>
+<li><code>LagAnt</code> is the stock balance in the store.</li>
+<li>The price is taken from the item price for the store's price profile. If none exists, the item's first item price is used.</li>
+</ul>
+<h3>Example</h3>
+<pre>GET /rest/VareOgLagerService/VareOgLager?filter=Kode=7325706169718,ButNr=1</pre>
+<p>The barcode and store number are example values.</p>
+<h3>Fields in ttVareLager</h3>
+<p class="fields"><code>id, seq, Kode, ButikkNr, ArtikkelNr, Beskr, LevKod, LevFargKod, VmId, VmBeskr, StrKode, Storl, Sasong, SasBeskr, LevNr, LevBeskr, LagAnt, vVarekost, Pris, InnkjopsPris, Varekost, EDato, EndretDatoTid</code></p>
+<p class="note">Source: <code>rfid/VareOgLager.cls</code> and <code>rfid/ttVareOgLager.i</code>. Configuration: <code>PASOEContent/static/VareOgLagerService.json</code>.</p>
+
+<h2>Examples from the Bruno collection</h2>
+<p class="note">The Bruno collection has no saved responses, and the service could not be called from this development environment. The response follows the dataset structure in the source code, but the values are examples. Replace with real responses from Bruno if needed.</p>
+<h3>VareService med Kode</h3>
+<p>Fetches an item by barcode.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/rest/VareService/Vare?filter=%7B%22ablFilter%22%3A%22Kode%20%3D%20'7325708334213'%22%7D
+Accept: application/json</code></pre>
+<p><strong>Response (illustrated)</strong></p>
+<pre><code>{
+  "dsVare": {
+    "Vare": [
+      {
+        "id": "1",
+        "seq": 1,
+        "Kode": "7325708334213",
+        "ArtikkelNr": 1234567,
+        "Beskr": "Eksempelvare",
+        "LevKod": "4150256",
+        "Storl": "M",
+        "EDato": "2026-10-05",
+        "Pris": 499.0,
+        "Mva%": 25.0,
+        "VarePris": [
+          {
+            "seq": 1,
+            "Kode": "7325708334213",
+            "ProfilNr": 1,
+            "ButikkNr": 2,
+            "EDato": "2026-10-05",
+            "Pris": 499.0
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<h3>VareService med Dato</h3>
+<p>Fetches items whose change date equals the given date.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/rest/VareService/Vare?filter=%7B%22ablFilter%22%3A%22eDato%20%3D%20'05/10/2026'%22%7D
+Accept: application/json</code></pre>
+<p>Same response format as above.</p>
+<h3>VareService med Dato intervall</h3>
+<p>Fetches items with a change date within a range. The Bruno example must be fixed: the variable Dato also contains the text ' and eDato <= 05/10/2026', which is inserted into the filter and makes the ABL condition invalid. The correct filter is below.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/rest/VareService/Vare?filter=%7B%22ablFilter%22%3A%22eDato%20%3E%3D%20'04/10/2026'%20and%20eDato%20%3C%3D%20'05/10/2026'%22%7D
+Accept: application/json</code></pre>
+<p>Same response format as above.</p>
+<h3>VareService med LevKod</h3>
+<p>Fetches items by supplier article number.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/rest/VareService/Vare?filter=%7B%22ablFilter%22%3A%22LevKod%20%3D%20'4150256'%22%7D
+Accept: application/json</code></pre>
+<p>Same response format as above.</p>
+<h3>VareOgLagerService med Ean og ButikkNr</h3>
+<p>Fetches an item and its stock in one store.</p>
+<p><strong>Request</strong></p>
+<pre><code>GET http://localhost:8080/PRSRest/rest/VareOgLagerService/VareOgLager?filter=Kode=7325708334213,ButNr=2
+Accept: application/json</code></pre>
+<p><strong>Response (illustrated)</strong></p>
+<pre><code>{
+  "ttVareLager": [
+    {
+      "id": "1",
+      "seq": 1,
+      "Kode": "7325708334213",
+      "ButikkNr": 2,
+      "ArtikkelNr": 1234567,
+      "Beskr": "Eksempelvare",
+      "Storl": "M",
+      "LagAnt": 3.0,
+      "Pris": 499.0,
+      "Varekost": 240.0,
+      "EDato": "2026-10-05"
+    }
+  ]
+}</code></pre>
+
+</main>
+<footer class="wrap">Generated from the PRSRest source code. Last checked against the source: 2026-12-30.</footer>
+</body>
+</html>

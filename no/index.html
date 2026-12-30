@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – oversikt</title>
+<script>try{localStorage.setItem("prsdoc-lang","no")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Språk"><a href="../no/index.html" lang="no" hreflang="no" class="active">Norsk</a><a href="../sv/index.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/index.html" lang="en" hreflang="en">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html" class="active">Oversikt</a><a href="vare.html">Vare</a><a href="lokasjonsliste.html">Lokasjonsliste</a><a href="prsrest.html">PRS-ressurser</a><a href="ovrige.html">Øvrige tjenester</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>PRS REST API</h1>
+<p class="lead">Dokumentasjon for REST-tjenestene i prosjektet PRSRest (REST API til bruk mot PRS). Tjenestene er skrevet i OpenEdge ABL og publiseres via PASOE (Progress Application Server for OpenEdge).</p>
+<h2>Grunnleggende</h2>
+<ul>
+<li><strong>Format:</strong> Alle operasjoner bruker JSON (<code>application/json</code>).</li>
+<li><strong>Adresse:</strong> Base-URL i Bruno-miljøet er <code>http://localhost:8080/PRSRest</code>. Stiene under er relative til denne. REST-ressursene ligger under <code>/rest/&lt;Tjeneste&gt;/&lt;Ressurs&gt;</code>, og web-behandlerne under <code>/web/</code>. Server, port og webapp settes i PASOE-driftsmiljøet.</li>
+<li><strong>Operasjoner:</strong> Hvilke operasjoner som støttes, varierer mellom tjenestene. Tabellen under viser hva som er implementert i kildekoden.</li>
+<li><strong>Autentisering og feil:</strong> Beskrives ikke i kildekoden. Sikkerhet og HTTP-statuskoder styres av PASOE.</li>
+</ul>
+<h2>Filter</h2>
+<p>Lesing og telling styres av parameteren <code>filter</code> i query-strengen. Ved telling sendes filteret i request-body. Kildekoden støtter tre former:</p>
+<ul>
+<li><strong>JSON med ablFilter:</strong> <code>{"ablFilter":"Kode = '7325706169718'"}</code>. Verdien er en ABL-betingelse. Dette er JFP-formen med støtte for ablFilter, top, skip, id og orderBy (VareService).</li>
+<li><strong>Nøkkel=verdi-par med komma:</strong> <code>Kode=…,ButNr=…</code>. Brukes av VareOgLagerService.</li>
+<li><strong>Ren tekst:</strong> Sendes videre til standard lesemetode (ReadData) i kildekoden.</li>
+</ul>
+<h2>Tjenester</h2>
+<table>
+<tr><th>Tjeneste</th><th>Ressurs(er)</th><th>Side</th></tr>
+<tr><td>VareService</td><td>Vare</td><td><a href="vare.html">Vare</a></td></tr>
+<tr><td>VareOgLagerService</td><td>VareOgLager</td><td><a href="vare.html">Vare</a></td></tr>
+<tr><td>LokasjonslisteService</td><td>LokasjonsListe</td><td><a href="lokasjonsliste.html">Lokasjonsliste</a></td></tr>
+<tr><td>PRSRestService</td><td>Lager, TelleHode, Tellelinje, VareLager (tilhørighet for VareLager, se siden)</td><td><a href="prsrest.html">PRS-ressurser</a></td></tr>
+<tr><td>BongService, KundeOrdreService, LagerEndretService, MedlemService</td><td>Bong, KundeOrdre, LagerEndret, Medlem</td><td><a href="ovrige.html">Øvrige tjenester</a></td></tr>
+</table>
+<h2>Støttede operasjoner</h2>
+<p>✔ = implementert i kildekoden. – = ikke implementert. "Bruno" = kalles i Bruno-samlingen, men implementasjonen finnes ikke i prsRest.</p>
+<table>
+<tr><th>Ressurs</th><th>GET</th><th>POST</th><th>PUT</th><th>DELETE</th><th>Submit</th><th>count</th><th>Merknad</th></tr>
+<tr><td>Vare (VareService)</td><td>✔</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✔</td><td>Kun lesing og telling.</td></tr>
+<tr><td>VareOgLager (VareOgLagerService)</td><td>✔</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Kun lesing.</td></tr>
+<tr><td>VareLager</td><td>✔</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✔</td><td>Kun lesing og telling. Tjenestetilhørighet: se PRS-ressurser.</td></tr>
+<tr><td>LokasjonsListe (LokasjonslisteService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>POST og PUT lagrer via lagreLokasjonsliste. De standard CreateData/UpdateData-kallene er utkommentert.</td></tr>
+<tr><td>Lager (PRSRestService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>–</td><td>Implementert i klassen. Eksponering i tjenesten er ikke verifisert.</td></tr>
+<tr><td>TelleHode (PRSRestService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>–</td><td>Implementert i klassen. Eksponering i tjenesten er ikke verifisert.</td></tr>
+<tr><td>Tellelinje (PRSRestService)</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td>–</td><td>Implementert i klassen. Eksponering i tjenesten er ikke verifisert.</td></tr>
+<tr><td>Bong (BongService)</td><td>–</td><td>Bruno</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Bruker POST på /web/Bong. GET, PUT og DELETE er bare deklarert i JSON-konfigurasjonen.</td></tr>
+<tr><td>LagerEndret</td><td>Bruno</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Bruker GET med filter. Ingen implementasjon i prsRest.</td></tr>
+<tr><td>Medlem</td><td>Bruno</td><td>Bruno</td><td>–</td><td>–</td><td>–</td><td>–</td><td>Bruker GET med Id og POST. Ingen implementasjon i prsRest.</td></tr>
+</table>
+
+</main>
+<footer class="wrap">Generert fra kildekoden i PRSRest. Sist kontrollert mot kildekoden: 2026-12-30.</footer>
+</body>
+</html>

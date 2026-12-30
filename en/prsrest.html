@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – PRS resources</title>
+<script>try{localStorage.setItem("prsdoc-lang","en")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/prsrest.html" lang="no" hreflang="no">Norsk</a><a href="../sv/prsrest.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/prsrest.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html">Location list</a><a href="prsrest.html" class="active">PRS resources</a><a href="ovrige.html">Other services</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>PRS resources</h1>
+<p class="lead">The resources Lager, TelleHode and Tellelinje are in the ABL classes in <code>AppServer/bo</code>. VareLager is in <code>AppServer/rfid</code>. The service is registered in <code>.services/Expose/rest/PRSRestService</code> with the address <code>/PRSRestService</code>.</p>
+<h2>Lager</h2>
+<p>Resource: <code>/Lager</code>. Dataset: <code>dsLager</code> with the table <code>ttLager</code>.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/Lager?filter={filter}</code></td><td>Reads rows (ReadData). Response: the dataset.</td></tr>
+<tr><td>POST</td><td><code>/Lager</code></td><td>Creates rows (CreateData).</td></tr>
+<tr><td>PUT</td><td><code>/Lager</code></td><td>Updates rows (UpdateData).</td></tr>
+<tr><td>DELETE</td><td><code>/Lager</code></td><td>Deletes rows (DeleteData).</td></tr>
+<tr><td>Submit</td><td><code>/Lager/SubmitLager</code></td><td>Submits (Submit). Verb: see the notes below.</td></tr>
+</table>
+<h3>Fields in ttLager</h3>
+<p class="fields"><code>id, EDato, ETid, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, ArtikkelNr, VVarekost, SistInnlevert, Butik, AntSolgt, BrekkAnt, IntAnt, ReklAnt, ReklLAnt, KjopAnt, JustAnt, JustVerdi, SvinnAnt, SvinnVerdi, NedAnt, NedVerdi, VerdiSolgt, BrekkVerdi, IntVerdi, ReklVerdi, VerdiRabatt, AntRab, SVK</code></p>
+<h2>TelleHode</h2>
+<p>Resource: <code>/TelleHode</code>. Dataset: <code>dsTelleHode</code> with the table <code>ttTelleHode</code>. The header of a count.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/TelleHode?filter={filter}</code></td><td>Reads rows (ReadData). Response: the dataset.</td></tr>
+<tr><td>POST</td><td><code>/TelleHode</code></td><td>Creates rows (CreateData).</td></tr>
+<tr><td>PUT</td><td><code>/TelleHode</code></td><td>Updates rows (UpdateData).</td></tr>
+<tr><td>DELETE</td><td><code>/TelleHode</code></td><td>Deletes rows (DeleteData).</td></tr>
+<tr><td>Submit</td><td><code>/TelleHode/SubmitTelleHode</code></td><td>Submits (Submit). Verb: see the notes below.</td></tr>
+</table>
+<h3>Fields in ttTelleHode</h3>
+<p class="fields"><code>id, TelleNr, EDato, ETid, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, Beskrivelse, TTId, TBId, Notat, StartDato, Oppdatert, AntallPar, AntallTalt, OpptVerdi, VerdiDiff, AntallDiff, OpprVerdi, ButikkListe, AntLinjer, TilButikk, OrdreNr, PkSdlNr, BatchNr, TelleType, KobletTilTelleNr, LokasjonsId, BrukerIdPDA, FilDatoPDA, FilTidPDA, VerdiNegDiff, VerdiPosDiff, AntallNegDiff, AntallPosDiff, FilId</code></p>
+<h2>Tellelinje</h2>
+<p>Resource: <code>/Tellelinje</code>. Dataset: <code>dsTelleLinje</code> with the table <code>ttTelleLinje</code>. The lines of a count.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/Tellelinje?filter={filter}</code></td><td>Reads rows (ReadData). Response: the dataset.</td></tr>
+<tr><td>POST</td><td><code>/Tellelinje</code></td><td>Creates rows (CreateData).</td></tr>
+<tr><td>PUT</td><td><code>/Tellelinje</code></td><td>Updates rows (UpdateData).</td></tr>
+<tr><td>DELETE</td><td><code>/Tellelinje</code></td><td>Deletes rows (DeleteData).</td></tr>
+<tr><td>Submit</td><td><code>/Tellelinje/SubmitTellelinje</code></td><td>Submits (Submit). Verb: see the notes below.</td></tr>
+</table>
+<h3>Fields in ttTelleLinje</h3>
+<p class="fields"><code>id, TelleNr, EDato, ETid, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, Merknad, Oppdatert, Vg, LopNr, LevKod, AntallPar, AntallTalt, OpprVerdi, OpptVerdi, VerdiDiff, AntallDiff, Nedskrevet, ArtikkelNr, Butik, Storl, Farg, Sasong, MatKod, VVareKost, VgLopNr, RabKr, Kode, Beskr, SeqNr, LevFargKod, OpprAntalTalt, LinjeNr</code></p>
+<h2>VareLager</h2>
+<p>Resource: <code>/VareLager</code>. Dataset: <code>dsVareLager</code> with the tables <code>ttVareLager</code> and <code>ttLager</code>. When reading, extra information is fetched for each row.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/VareLager?filter={filter}</code></td><td>Reads rows. Response: <code>dsVareLager</code>.</td></tr>
+<tr><td>PUT</td><td><code>/VareLager/count</code></td><td>Counts matches. Body: filter. Response: <code>numRecs</code>.</td></tr>
+</table>
+<p>The fields in ttVareLager are similar to those described under VareOgLagerService, see <a href="vare.html">Items</a>.</p>
+<div class="note"><strong>Notes</strong>
+<ul>
+<li>The registration in <code>resourceModel.xml</code> under PRSRestService has not been interpreted here. The resources and operations are taken from the ABL annotations in the classes.</li>
+<li>The standard mapping is GET for read, POST for create, PUT for update and DELETE for delete. The verb for submit operations is not unambiguous in the source code. Check it against the service registration.</li>
+<li>The service membership of VareLager was not found in the repository.</li>
+</ul></div>
+
+</main>
+<footer class="wrap">Generated from the PRSRest source code. Last checked against the source: 2026-12-30.</footer>
+</body>
+</html>

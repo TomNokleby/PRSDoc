@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRS REST API – Location list</title>
+<script>try{localStorage.setItem("prsdoc-lang","en")}catch(e){}</script>
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+<span class="brand">PRS REST API</span>
+<nav class="lang" aria-label="Language"><a href="../no/lokasjonsliste.html" lang="no" hreflang="no">Norsk</a><a href="../sv/lokasjonsliste.html" lang="sv" hreflang="sv">Svenska</a><a href="../en/lokasjonsliste.html" lang="en" hreflang="en" class="active">English</a></nav>
+</div>
+<div class="wrap"><nav class="pages"><a href="index.html">Overview</a><a href="vare.html">Items</a><a href="lokasjonsliste.html" class="active">Location list</a><a href="prsrest.html">PRS resources</a><a href="ovrige.html">Other services</a></nav></div>
+</header>
+<main class="wrap">
+
+<h1>Location list</h1>
+<p class="lead">The service receives count lines from the location list and saves them as a stock count. The count is stored in the tables TelleHode and Tellelinje.</p>
+<h2>LokasjonslisteService – the LokasjonsListe resource</h2>
+<p>Path: <code>/rest/LokasjonslisteService/LokasjonsListe</code>. The dataset is <code>dsTelleLinje</code> with the table <code>ttTelleLinje</code>. In serialization the table is named <code>ttLokasjonsListe</code> and the dataset <code>dsLokasjonsliste</code>.</p>
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td>GET</td><td><code>/LokasjonsListe?filter={filter}</code></td><td>Fetches count lines. Response: <code>dsTelleLinje</code>.</td></tr>
+<tr><td>POST</td><td><code>/LokasjonsListe</code></td><td>Creates a count. New or update, see below.</td></tr>
+<tr><td>PUT</td><td><code>/LokasjonsListe</code></td><td>Updates a count. Same logic as POST.</td></tr>
+<tr><td>DELETE</td><td><code>/LokasjonsListe</code></td><td>Deletes lines. Body: <code>dsTelleLinje</code>.</td></tr>
+<tr><td>PUT</td><td><code>/LokasjonsListe/SubmitLokasjonsListe</code></td><td>Submits the count.</td></tr>
+<tr><td>PUT</td><td><code>/LokasjonsListe/count</code></td><td>Counts lines in Tellelinje. Body: filter.</td></tr>
+</table>
+<h3>How it works</h3>
+<ul>
+<li><strong>Barcode missing:</strong> When <code>Kode</code> is empty, the barcode is looked up from the item number and size (Storl).</li>
+<li><strong>POST and PUT:</strong> If the count number (TelleNr) already exists in Tellelinje, the count is updated. If not, a new count is created in TelleHode with the next free number, and the lines are saved to Tellelinje in one transaction.</li>
+<li><strong>Logging and files:</strong> POST, PUT and SubmitLokasjonsListe write a JSON copy to a file on the server, with today's date in the file name, and write messages to the log. This looks like debugging code. Consider removing it before production.</li>
+</ul>
+<p class="note"><strong>Note:</strong> CreateLokasjonsListe and UpdateLokasjonsListe do not save through the standard CreateData/UpdateData, because those calls are commented out in the source code. Both call lagreLokasjonsliste instead, which decides whether the count is updated or created.</p>
+<h3>Fields in ttTelleLinje</h3>
+<p class="fields"><code>id, seq, TelleNr, LinjeNr, Butik, Kode, ArtikkelNr, Storl, AntallTalt, VVareKost, Merknad, Oppdatert, Beskr, SeqNr, BrukerID, RegistrertDato, RegistrertTid, RegistrertAv, LokTelleNr</code></p>
+<p>The key is TelleNr, ArtikkelNr, Butik and Storl. Merknad and TelleNr are required.</p>
+<p class="note">Source: <code>AppServer/rfid/LokasjonsListe.cls</code>, <code>rfid/ttLokasjonsliste.i</code>, <code>rfid/dsLokasjonsliste.i</code>. Configuration: <code>PASOEContent/static/LokasjonslisteService.json</code>.</p>
+
+</main>
+<footer class="wrap">Generated from the PRSRest source code. Last checked against the source: 2026-12-30.</footer>
+</body>
+</html>
